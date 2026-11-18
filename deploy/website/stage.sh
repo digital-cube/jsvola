@@ -174,7 +174,11 @@ main() {
 
   if ((!FORCE)) && [[ "$built" == "$stamp" ]] &&
     [[ "$npm_now" == unknown || "$npm_now" == "$npm_built" ]]; then
-    echo "==> build: releases/$sha already has $sha for these variables and this npm, not rebuilding"
+    if [[ "$npm_now" == unknown ]]; then
+      echo "==> build: releases/$sha already has $sha for these variables (npm not compared: no answer), not rebuilding"
+    else
+      echo "==> build: releases/$sha already has $sha for these variables and this npm, not rebuilding"
+    fi
   else
     if ((!FORCE)) && [[ "$built" == "$stamp" ]]; then
       echo "==> npm changed since releases/$sha was built (it had: ${npm_built:-not recorded}), rebuilding"
@@ -245,7 +249,10 @@ npm_stamp() {
 npm_warning() {
   local npm_built behind="" name version npm
   npm_built="$(sed -n 's/^npm=//p' "$1/.release")"
-  if [[ -z "$npm_built" || "$npm_built" == unknown ]]; then
+  if [[ -z "$npm_built" ]]; then
+    echo "    npm: not recorded for this release (built before the npm stamp): not compared"
+    return 0
+  elif [[ "$npm_built" == unknown ]]; then
     echo "    npm: unknown to this build (no answer from the registry, or SITE_NPM=off): not compared"
     return 0
   fi
