@@ -209,7 +209,7 @@ main() {
   if ((!FORCE)) && [[ "$built" == "$stamp" ]] &&
     [[ "$npm_now" == unknown || "$npm_now" == "$npm_built" ]]; then
     if [[ "$npm_now" == unknown ]]; then
-      echo "==> build: releases/$sha already has $sha for these variables (npm not compared: no answer), not rebuilding"
+      echo "==> build: releases/$sha already has $sha for these variables (npm unknown, not compared), not rebuilding"
     else
       echo "==> build: releases/$sha already has $sha for these variables and this npm, not rebuilding"
     fi
