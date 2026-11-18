@@ -452,6 +452,27 @@ the commit and the release date from git, so both scripts build from a full clon
 the packages from `registry.npmjs.org`, so the VM needs a way out to it (without one the build still
 succeeds and the column is left empty).
 
+**After a release, deploy the website only once npm has the packages.** The Release workflow
+publishes to npm some minutes after the tag; a site built before that shows the new version beside
+the previous one "on npm". The order is in [CONTRIBUTING.md](CONTRIBUTING.md#releasing): the
+examples stack at any time (it does not read npm), the website after `npm view @vol-a/core version`
+prints the new version. Both scripts keep what the build read from npm (the newest version of every
+`@vol-a` package, `apps/website/scripts/npm-stamp.mjs`) as the last line of
+`releases/<short sha>/.release`, `npm=<stamp>`, and ask the registry again before they decide
+whether to build:
+
+- npm says what it said to the build of this commit: nothing is rebuilt;
+- npm has changed (the packages were published since): the same commit is rebuilt, without
+  `--force`;
+- the registry does not answer now: npm is not compared, so an offline VM neither rebuilds on every
+  run nor loses its release (a build without the registry still succeeds, the table says
+  "unknown").
+
+When the repository's versions are newer than the npm the served build read, the run ends with a
+`WARNING` naming the packages: normal on a branch before its release, and after a release a sign to
+run the script again once the workflow has published. The exit code stays 0. `SITE_NPM` (`off`, or
+a JSON fixture of registry documents) stands in for the registry both in that check and in the build.
+
 On the stage VM, from any copy of the repository:
 
 ```bash
@@ -467,8 +488,8 @@ It clones or fetches the repository into `/home/digital/sites/stage.vol-a.com/sr
 from nvm), builds with the stage variables, copies `apps/website/dist` to `releases/<short sha>/`,
 repoints `current` atomically, keeps three releases, and fails unless `/` answers 200 and a missing
 page the site's 404 through nginx on 127.0.0.1, and `/` answers this build through the edge. The
-same commit with the same variables rebuilds nothing. `deploy/website/stage.sh --help` has the
-options and exit codes.
+same commit with the same variables and the same npm rebuilds nothing. `deploy/website/stage.sh
+--help` has the options and exit codes.
 
 The vhost is `deploy/website/nginx/stage.vol-a.com.conf`, linked into
 `/etc/nginx/sites-enabled/stage.vol-a.com` from the deployed checkout: `:80` only (TLS ends at the
@@ -496,7 +517,7 @@ Under `/home/digital/sites/vol-a.com`: `src/` (the checkout, with the tags), `re
 (three kept), `current`, `node -> ~/.nvm/versions/node/v24.<newest>/bin`, and `corepack/`, corepack's
 pnpm shim put first on `PATH` (the VM's nvm has a global pnpm of another version, and the website's
 `build` runs `pnpm run gen` itself). A release is reused when it was built from the same commit with
-the same `EXAMPLE_URL`.
+the same `EXAMPLE_URL` and npm has not changed since (above).
 
 `--install` keeps the hand-written "coming soon" vhost as
 `/etc/nginx/sites-available/vol-a.com.coming-soon` (its page in `/var/www/vol-a.com` is left

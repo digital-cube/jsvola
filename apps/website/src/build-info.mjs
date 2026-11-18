@@ -23,9 +23,14 @@
  *   off            nothing is fetched; every package is "unknown"
  *   <file>.json    a fixture: { "<name>": <registry document> | null }, null being a 404 and a
  *                  missing name "unknown" (a path relative to apps/website, or absolute)
+ *
+ * The npm stamp (npmStamp below) is what the build read, in one line, for the deploy scripts
+ * (deploy/website/stage.sh, prod.sh): a release is rebuilt when npm has changed since it was built.
+ * SITE_NPM_RECORD=<file> makes the build write its stamp there; scripts/npm-stamp.mjs prints the
+ * stamp of the registry now, and the packages a stamp shows behind the repository.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
 /**
@@ -144,15 +149,97 @@ export async function fetchNpm(
   }
 }
 
-/** The names of the workspace's published packages (packages/*, not private). */
-export function packageNames(root) {
+/** The workspace's published packages (packages/*, not private): name -> version, by name. */
+export function packageVersions(root) {
   const dir = join(root, "packages");
-  return readdirSync(dir, { withFileTypes: true })
+  /** @type {Record<string, string>} */
+  const versions = {};
+  readdirSync(dir, { withFileTypes: true })
     .filter((e) => e.isDirectory() && existsSync(join(dir, e.name, "package.json")))
     .map((e) => JSON.parse(readFileSync(join(dir, e.name, "package.json"), "utf8")))
     .filter((pkg) => !pkg.private)
-    .map((pkg) => pkg.name)
-    .sort();
+    .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
+    .forEach((pkg) => {
+      versions[pkg.name] = pkg.version;
+    });
+  return versions;
+}
+
+/** The names of the workspace's published packages (packages/*, not private). */
+export function packageNames(root) {
+  return Object.keys(packageVersions(root));
+}
+
+/**
+ * What the registry said, in one line: `<name>@<version>` (`<name>@-` when not on npm) for every
+ * package, by name, separated by spaces. "unknown" when the registry did not answer for at least
+ * one of them (or SITE_NPM=off): a stamp that says nothing, which the deploy scripts do not
+ * compare, so an unreachable registry neither rebuilds a release nor keeps one from being reused.
+ * @param {Record<string, NpmState>} npm
+ */
+export function npmStamp(npm) {
+  const names = Object.keys(npm).sort();
+  if (!names.length || names.some((n) => npm[n]?.state === "unknown")) return "unknown";
+  return names
+    .map((n) => {
+      const state = /** @type {NpmState} */ (npm[n]);
+      return `${n}@${state.state === "published" ? state.version : "-"}`;
+    })
+    .join(" ");
+}
+
+/**
+ * A stamp read back: name -> the version on npm, null when not on npm; null for "unknown" (or
+ * anything that is not a stamp).
+ * @returns {Record<string, string | null> | null}
+ */
+export function parseNpmStamp(stamp) {
+  const words = String(stamp ?? "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (!words.length || words.includes("unknown")) return null;
+  /** @type {Record<string, string | null>} */
+  const out = {};
+  for (const word of words) {
+    const at = word.lastIndexOf("@");
+    if (at <= 0) return null;
+    const version = word.slice(at + 1);
+    out[word.slice(0, at)] = version === "-" ? null : version;
+  }
+  return out;
+}
+
+/** -1, 0 or 1: `a` against `b` by their x.y.z (a pre-release suffix is not compared). */
+export function compareVersions(a, b) {
+  const parts = (/** @type {string} */ v) =>
+    v
+      .split(/[-+]/)[0]
+      .split(".")
+      .map((x) => Number.parseInt(x, 10) || 0);
+  const [pa, pb] = [parts(a), parts(b)];
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] ?? 0) - (pb[i] ?? 0);
+    if (d) return d < 0 ? -1 : 1;
+  }
+  return 0;
+}
+
+/**
+ * The packages whose version in the repository is newer than what the stamp says npm has (or
+ * that npm does not have at all): the site built with that stamp shows a version that is not
+ * published. Empty for an "unknown" stamp: nothing can be said.
+ * @param {Record<string, string>} versions name -> the version in the repository
+ * @param {string} stamp
+ * @returns {{ name: string, version: string, npm: string | null }[]}
+ */
+export function npmBehind(versions, stamp) {
+  const npm = parseNpmStamp(stamp);
+  if (!npm) return [];
+  return Object.entries(versions)
+    .filter(([name]) => name in npm)
+    .map(([name, version]) => ({ name, version, npm: npm[name] ?? null }))
+    .filter((p) => p.npm === null || compareVersions(p.version, p.npm) > 0);
 }
 
 /**
@@ -204,6 +291,8 @@ export async function loadBuildInfo({
   const builtAt = utc(Number.isFinite(epoch) && env.SOURCE_DATE_EPOCH ? epoch * 1000 : now);
   const timeoutMs = Number(env.SITE_NPM_TIMEOUT_MS) || 5000;
   const npm = await npmStates(packageNames(root), { source: env.SITE_NPM, timeoutMs, fetchImpl });
+  // For the deploy scripts: what this build showed, stored beside the release it becomes.
+  if (env.SITE_NPM_RECORD) writeFileSync(env.SITE_NPM_RECORD, `${npmStamp(npm.npm)}\n`);
   return { version, commit: commitOf(root), release, builtAt, ...npm };
 }
 

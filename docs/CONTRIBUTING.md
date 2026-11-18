@@ -168,3 +168,20 @@ scope on npm is taken, so the organisation is `vol-a`, like the site vol-a.com) 
 and is skipped with a warning when the secret is absent, so a tag without it still produces
 the image and the GitHub release. `packages/e2e` and `apps/examples` are `private` and never
 published.
+
+After the tag, the deploys, in this order:
+
+4. **The examples stack, any time after the merge.** It builds `@vol-a/server`, `@vol-a/cli` and
+   `apps/examples` from the checkout and never reads npm, so it does not wait for the workflow:
+   `deploy/examples/prod.sh` on the production VM (and the stage compose checkout,
+   [EXAMPLES-SITE.md](EXAMPLES-SITE.md#stage-deploy)).
+5. **Wait for the Release workflow** (`gh run watch` on the tag's run, or the Actions tab) until
+   its *npm* job is green, and for npm to show the version:
+   `npm view @vol-a/core version` prints `X.Y.Z` (do the same for any package you doubt).
+6. **Then the website**: `deploy/website/stage.sh`, check `https://stage.vol-a.com/`, then
+   `deploy/website/prod.sh` ([DEPLOYMENT.md](DEPLOYMENT.md#the-website)). The Packages table and
+   the "on npm" column are read from the registry when the site is built, so a site built
+   before step 5 shows `X.Y.Z` beside the previous version "on npm". The scripts say so: a run
+   that builds while the repository is ahead of npm ends with a `WARNING` (exit code still 0).
+   Running the script again after the publication is enough — it notices that npm changed and
+   rebuilds the same commit, no `--force` needed.

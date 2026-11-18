@@ -8,14 +8,18 @@
 #   to releases/<short sha> -> atomically repoint `current` -> keep the last three releases
 #   -> 200 and the site's 404 through nginx, 200 with this build's canonical through the edge.
 # Idempotent: when releases/<short sha> already holds that commit built with the same variables
-# and `current` points at it, nothing is rebuilt or moved; the script only checks the site again.
+# and the same npm versions, and `current` points at it, nothing is rebuilt or moved; the script
+# only checks the site again. A release built before the packages reached npm is rebuilt by the
+# next run once they have (the npm stamp, below).
 # The vhost (deploy/website/nginx/vol-a.com.conf) is linked from $ROOT/src, so a deploy that
 # changes it reloads nginx; --install links it the first time and keeps the hand-written
 # "coming soon" vhost as sites-available/vol-a.com.coming-soon.
 # The footer and the Packages table are read at build time (apps/website/src/build-info.mjs):
 # the commit and the release from git (hence the full checkout with tags), the packages from
 # registry.npmjs.org (the VM needs a way out to it; without one the build still succeeds and
-# the table says "unknown").
+# the table says "unknown"). What the build read from npm is kept in releases/<sha>/.release as
+# its npm stamp (apps/website/scripts/npm-stamp.mjs); every run asks npm again before deciding
+# whether to build, and warns at the end when the site shows versions npm does not have yet.
 # Works from any copy of the script (scp it to /tmp for the first run): it deploys what the
 # remote branch has, not the checkout it was started from. After the first run it lives in
 # $ROOT/src/deploy/website/prod.sh.
@@ -40,6 +44,7 @@ VHOST_SRC="$SRC/$VHOST_REL"
 VHOST_AVAILABLE="/etc/nginx/sites-available/$HOST"
 VHOST_ENABLED="/etc/nginx/sites-enabled/$HOST"
 KEEP=3
+NPM_RECORD="$ROOT/.build-npm" # SITE_NPM_RECORD: the npm stamp the build writes
 
 usage() {
   cat <<EOF
@@ -63,6 +68,20 @@ through the edge (200 with this build's canonical link).
   --branch <name>  branch to build (default: main; e.g. jsvola before it is merged)
   --force          rebuild even when the release for this commit is already current
   -h, --help       this text
+
+A release is rebuilt when the commit, a build variable or npm has changed since it was built.
+The newest version of every @vol-a package as the build read it from registry.npmjs.org (the
+Packages table) is the last line of releases/<short sha>/.release, npm=<stamp>
+($APP/scripts/npm-stamp.mjs); every run asks the registry again before it decides, so a
+deploy made before the Release workflow published the packages is rebuilt by the next plain
+run once it has, without --force. When the registry does not answer, npm is not compared
+(no rebuild for that), and a build without it says "unknown" in the table, as before.
+SITE_NPM (off, or a JSON fixture: $APP/src/build-info.mjs) stands in for the registry, both
+for that check and for the build.
+When the repository's package versions are newer than the npm the build read, the run ends
+with a WARNING that the site shows a version not on npm yet: normal on a branch before its
+release; after a release, wait until the Release workflow has published and run this again.
+The exit code stays 0.
 
 Build variables (src/site.mjs): SITE_URL is $SITE_URL; EXAMPLE_URL is passed to the build
 only when it is set in the environment, otherwise the build uses site.mjs's default.
@@ -173,30 +192,47 @@ main() {
     echo "    unchanged"
   fi
 
-  # What a release was built from; a release is reused only when all of it matches.
-  local stamp release="$RELEASES/$sha"
+  # What a release was built from: the commit and the variables, then npm=<the npm stamp of
+  # the build>. A release is reused when the commit and the variables match and npm says now
+  # what it said to that build; when the registry does not answer now, npm is not compared.
+  local stamp release="$RELEASES/$sha" built="" npm_built="" npm_now
   stamp="$(printf 'commit=%s\nsite_url=%s\nexample_url=%s\n' \
     "$(git -C "$SRC" rev-parse HEAD)" "$SITE_URL" "${EXAMPLE_URL:-(site.mjs default)}")"
+  if [[ -f "$release/.release" ]]; then
+    built="$(grep -v '^npm=' "$release/.release" || true)"
+    npm_built="$(sed -n 's/^npm=//p' "$release/.release")"
+  fi
+  echo "==> npm"
+  npm_now="$(npm_stamp)"
+  echo "    $npm_now"
 
-  if ((!FORCE)) && [[ -f "$release/.release" && "$(cat "$release/.release")" == "$stamp" ]]; then
-    echo "==> build: releases/$sha already has $sha for these variables, not rebuilding"
+  if ((!FORCE)) && [[ "$built" == "$stamp" ]] &&
+    [[ "$npm_now" == unknown || "$npm_now" == "$npm_built" ]]; then
+    echo "==> build: releases/$sha already has $sha for these variables and this npm, not rebuilding"
   else
+    if ((!FORCE)) && [[ "$built" == "$stamp" ]]; then
+      echo "==> npm changed since releases/$sha was built (it had: ${npm_built:-not recorded}), rebuilding"
+    fi
     # pnpm is the version the repository pins in package.json's packageManager.
     echo "==> pnpm install (@vol-a/website and its dependencies)"
     (cd "$SRC" && timeout 600 corepack pnpm install --frozen-lockfile --filter "@vol-a/website...")
     echo "==> build (SITE_URL=$SITE_URL EXAMPLE_URL=${EXAMPLE_URL:-<site.mjs default>})"
+    rm -f "$NPM_RECORD"
     (
       cd "$SRC"
       export SITE_URL
       [[ -n "${EXAMPLE_URL:-}" ]] && export EXAMPLE_URL
-      timeout 600 corepack pnpm --filter @vol-a/website build
+      SITE_NPM_RECORD="$NPM_RECORD" timeout 600 corepack pnpm --filter @vol-a/website build
     )
     [[ -f "$SRC/$APP/dist/index.html" ]] || die 1 "the build left no $APP/dist/index.html"
 
     local next="$release.new"
     rm -rf "$next"
     cp -a "$SRC/$APP/dist" "$next"
-    printf '%s\n' "$stamp" >"$next/.release"
+    # What the build itself read (an older commit's build writes nothing: unknown).
+    npm_built="$(cat "$NPM_RECORD" 2>/dev/null || true)"
+    rm -f "$NPM_RECORD"
+    printf '%s\nnpm=%s\n' "$stamp" "${npm_built:-unknown}" >"$next/.release"
     if [[ -e "$release" ]]; then
       # A rebuild of the same commit: serve .new while the old copy is replaced.
       swap "$sha.new"
@@ -229,6 +265,42 @@ main() {
 
   check
   echo "prod.sh: $SITE_URL serves $BRANCH at $sha"
+  npm_warning "$release"
+}
+
+# The npm stamp of the registry now (apps/website/scripts/npm-stamp.mjs, Node only, before the
+# install); "unknown" when it does not answer or the checked-out commit has no such script.
+npm_stamp() {
+  local out=""
+  if [[ -f "$SRC/$APP/scripts/npm-stamp.mjs" ]]; then
+    out="$(cd "$SRC/$APP" && timeout 60 node scripts/npm-stamp.mjs)" || out=""
+  fi
+  printf '%s\n' "${out:-unknown}"
+}
+
+# The site shows the repository's versions; when the npm its build read has older ones (or
+# none), say so after the deploy. A warning only: the exit code stays 0.
+npm_warning() {
+  local npm_built behind="" name version npm
+  npm_built="$(sed -n 's/^npm=//p' "$1/.release")"
+  if [[ -z "$npm_built" || "$npm_built" == unknown ]]; then
+    echo "    npm: unknown to this build (no answer from the registry, or SITE_NPM=off): not compared"
+    return 0
+  fi
+  [[ -f "$SRC/$APP/scripts/npm-stamp.mjs" ]] &&
+    behind="$(cd "$SRC/$APP" && node scripts/npm-stamp.mjs --behind "$npm_built")" || true
+  [[ -n "$behind" ]] || return 0
+  {
+    echo
+    echo "prod.sh: WARNING — $SITE_URL shows package versions that are not on npm yet:"
+    while read -r name version npm; do
+      [[ "$npm" == - ]] && npm="nothing"
+      printf '    %-16s %s in the repository, %s on npm\n' "$name" "$version" "$npm"
+    done <<<"$behind"
+    echo "  Normal on a branch before its release. After a release: wait until the Release workflow"
+    echo "  has published to npm (npm view @vol-a/core version), then run deploy/website/prod.sh"
+    echo "  again; it rebuilds by itself, no --force needed."
+  } >&2
 }
 
 newest_node24() {
