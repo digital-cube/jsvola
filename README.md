@@ -157,7 +157,9 @@ const thumb = await vola.files.thumb("tickets", ticketId, info.id, 256);   // {s
 
 ## Development
 
-Node 24+, pnpm 11 (`corepack enable`), Docker or podman for PostgreSQL + Redis.
+Node 24+ (CI tests on 24 and 26; the image and the release build on Node 26), pnpm 11
+(`corepack enable`; Node 25+ needs `npm install -g corepack` first), Docker or podman for
+PostgreSQL + Redis.
 
 ```sh
 pnpm install

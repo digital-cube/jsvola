@@ -2,7 +2,8 @@
 
 ## Dev setup
 
-Node 24+, pnpm 11 (`corepack enable`), Docker or podman.
+Node 24+ (CI tests on 24 and 26; the Docker image and the release build on Node 26), pnpm 11
+(`corepack enable`; Node 25+ ships no corepack: `npm install -g corepack` first), Docker or podman.
 
 ```sh
 pnpm install

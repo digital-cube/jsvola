@@ -19,9 +19,14 @@ export interface UdcRoutesOptions {
   now?: (() => Date) | undefined;
 }
 
-/** Actions that change data or schema need `files:write`; everything else reads. */
+/**
+ * Actions that change data or schema need `files:write`; everything else reads. `mutate_many`
+ * (`@jsudc/core` 0.5+) writes like `mutate`, though no vola collection reports
+ * `capabilities.mutate_many` and the dispatcher refuses it anyway.
+ */
 const WRITE_ACTIONS = new Set([
   "mutate",
+  "mutate_many",
   "reindex",
   "tree.reparent",
   "schema.add_field",

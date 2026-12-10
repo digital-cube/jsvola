@@ -5,12 +5,13 @@
 # The same image runs the worker: `docker run … jsvola node dist/worker.js` (the `vola-worker`
 # service of docker-compose.yaml).
 
-ARG NODE_VERSION=24
+ARG NODE_VERSION=26
 
 # --- build: install the workspace, compile, and bundle the server's production tree ------
 FROM node:${NODE_VERSION}-bookworm-slim AS build
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
-RUN corepack enable
+# Node 25+ no longer ships corepack; it comes from npm, then provides the pnpm package.json pins.
+RUN npm install -g corepack@0.37.0 && corepack enable
 WORKDIR /src
 COPY . .
 RUN pnpm install --frozen-lockfile

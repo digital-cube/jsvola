@@ -7,7 +7,7 @@ static, not part of the Docker image.
 
 ## Run and build
 
-From the repository root (Node 24, pnpm from `packageManager`):
+From the repository root (Node 24+, pnpm from `packageManager`):
 
 ```sh
 pnpm install

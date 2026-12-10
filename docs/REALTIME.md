@@ -14,8 +14,10 @@ worker (4.1)        ─┘          (or in-process without Redis)      └─▶
 ```
 
 `@jsudc/server` declares the `capabilities.subscribe` flag but ships no transport for it
-(0.2 did not, and 0.3, the version vola is on, still does not: its sources answer
-`subscribe: false`), and jsudc's own plan keeps live updates to polling. The transport here is vola's own
+(0.2 and 0.3 did not, and 0.15, the version vola is on, still does not: its sources answer
+`subscribe: false`). Since 0.5 it has a change feed instead (`GET /udc/changes`, Server-Sent
+Events with `{ collection, op, ids? }` and no row data, `capabilities.changes`), which vola does
+not use: a client of it reloads the rows it was told about. The transport here is vola's own
 (`SubscribableSource` in `@vol-a/server`), shaped so a future `@jsudc/*` one can replace it:
 a source gets `subscribe(filter, sink)` next to `list`, the sink receives `upsert(row)` /
 `remove(id)`, and the wire messages are UDC envelopes (`udc.row.upsert`, `udc.row.remove`).

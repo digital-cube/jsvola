@@ -7,6 +7,37 @@ Docker image share one version.
 
 ## [Unreleased]
 
+### Changed
+
+- **`@jsudc/*` 0.15** (`@jsudc/core`, `@jsudc/react` and `@jsudc/server` 0.15.0, were 0.3.x)
+  in `@vol-a/server`, `@vol-a/client`, `@vol-a/react`, the examples site and the website.
+  Nothing changes on the wire: the `files` collection's rows, filters, cursors and
+  `GET /vola/udc/subscribe` are as before. Two things vola had to follow:
+  - the new built-in action `mutate_many` (0.5) is a write: behind vola's auth it needs
+    `files:write` like `mutate` (no vola collection reports `capabilities.mutate_many`, so the
+    dispatcher refuses it anyway);
+  - `@jsudc/server`'s startup check still refuses a `lookup` without a target collection, so
+    `@vol-a/server` keeps running it itself without the `lookups.yaml` vocabulary lookups
+    (`udc/links.ts`).
+
+  `@jsudc/server` 0.15 still has no transport for `capabilities.subscribe` (its sources answer
+  `subscribe: false`); since 0.5 it has an SSE change feed (`GET /udc/changes`, ids without
+  rows), which vola does not use: vola's own subscribe stays
+  ([docs/REALTIME.md](docs/REALTIME.md)).
+- **`@vol-a/react`'s `@jsudc/core` and `@jsudc/react` peer ranges are `^0.15.0`** (were
+  `^0.2.0 || ^0.3.0`): `@jsudc/react` 0.15 asks for `@jsudc/core` `^0.15.0`, so the two move
+  together. An application embedding `@vol-a/react` moves to `@jsudc/*` 0.15 with it. The new
+  optional peers of `@jsudc/react` 0.15 need nothing new: `@vol-a/react` draws on its root,
+  `/ui` and `/table` entries, whose `radix-ui`, `lucide-react` and `@tanstack/react-table` an
+  application already installs (as before).
+- **Node 26 builds**: the Docker image (`ARG NODE_VERSION=26`; corepack, which Node 25+ no
+  longer ships, comes from npm), the release workflow and every CI job other than the tests,
+  which run on Node 24 and 26. `engines.node` stays `>=24` everywhere and `@types/node` stays
+  `^24`: Node 24 LTS remains supported.
+- The tutorial program (`apps/tutorial/ticket-desk`) is on `@jsudc/*` `^0.15.0`, with the
+  Postgres helpers from `@jsudc/server/postgres` (moved there in 0.7) and `@vol-a/*` tarballs
+  built on 0.15.
+
 ## [1.2.0] - 2026-11-18
 
 **Access tokens: a user of the host application reads ITS rows, not the content.** A

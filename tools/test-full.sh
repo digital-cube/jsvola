@@ -28,7 +28,7 @@ if ! node_ok; then
   exit 2
 fi
 if ! command -v pnpm >/dev/null 2>&1; then
-  echo "test-full: pnpm is not on PATH — \`corepack enable\` (package.json pins pnpm)." >&2
+  echo "test-full: pnpm is not on PATH for $(command -v node) — \`corepack enable\` (package.json pins pnpm; Node 25+ ships no corepack: \`npm install -g corepack\` first)." >&2
   exit 2
 fi
 

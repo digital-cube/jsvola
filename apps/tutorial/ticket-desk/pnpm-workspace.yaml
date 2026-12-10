@@ -5,11 +5,18 @@ packages:
 
 # Not on npm yet: see vendor/README.md.
 overrides:
-  "@vol-a/core": "file:vendor/vol-a-core-1.0.1.tgz"
-  "@vol-a/client": "file:vendor/vol-a-client-1.0.1.tgz"
-  "@vol-a/react": "file:vendor/vol-a-react-1.0.1.tgz"
+  "@vol-a/core": "file:vendor/vol-a-core-1.2.0.tgz"
+  "@vol-a/client": "file:vendor/vol-a-client-1.2.0.tgz"
+  "@vol-a/react": "file:vendor/vol-a-react-1.2.0.tgz"
   "@memento/core": "file:vendor/memento-core-1.0.0.tgz"
   "@memento/react": "file:vendor/memento-react-1.0.0.tgz"
 
 allowBuilds:
   esbuild: true
+
+# @jsudc/* 0.15.0 was installed on its release day; pnpm's minimum release age would hold it
+# back a day. Safe to drop once it is older.
+minimumReleaseAgeExclude:
+  - "@jsudc/core@0.15.0"
+  - "@jsudc/react@0.15.0"
+  - "@jsudc/server@0.15.0"

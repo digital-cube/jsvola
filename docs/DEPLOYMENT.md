@@ -51,7 +51,7 @@ docker run -d -p 8300:8300 \
 docker run … ghcr.io/digital-cube/jsvola:1.2.0 node dist/worker.js     # the worker
 ```
 
-- Base `node:24-bookworm-slim`; runs as the unprivileged `node` user; `WORKDIR /app`.
+- Base `node:26-bookworm-slim` (`ARG NODE_VERSION`; the packages still support Node 24+); runs as the unprivileged `node` user; `WORKDIR /app`.
 - `CMD ["node", "dist/server.js"]`: applies pending Drizzle migrations, then listens on
   `VOLA_PORT` (8300). `SIGTERM` closes the WebSocket clients (`1001`), Redis and the pool,
   then exits 0.
@@ -76,7 +76,7 @@ Set in the image: `VOLA_HOST=0.0.0.0`, `VOLA_PORT=8300`, `VOLA_PREFIX=/vola`,
 
 ## Without the image: `node dist/server.js` as a service
 
-The image is one way to run the two processes; a host with Node 24 runs them from a built
+The image is one way to run the two processes; a host with Node 24 or newer runs them from a built
 checkout just as well, e.g. as two systemd units:
 
 ```sh

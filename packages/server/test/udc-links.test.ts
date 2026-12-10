@@ -29,7 +29,7 @@ const files = schema({
   encryption: { type: "lookup", ref: LOOKUP_SECTIONS.encryptionModes },
 });
 
-describe("UDC link check (@jsudc/server 0.3)", () => {
+describe("UDC link check (@jsudc/server 0.3 through 0.15)", () => {
   it("tells a vocabulary lookup from a collection lookup and other fields", () => {
     expect(isVocabularyLookup({ type: "lookup", ref: LOOKUP_SECTIONS.fileKinds })).toBe(true);
     expect(isVocabularyLookup({ type: "lookup_array", ref: "Books.Genre" })).toBe(true);

@@ -1,12 +1,11 @@
+import { loadRegistry, readCollectionAssets } from "@jsudc/server";
 import {
   connect,
   createCollectionTableSql,
   ensureUdcSchema,
-  loadRegistry,
   makeSource,
-  readCollectionAssets,
   seedCollection,
-} from "@jsudc/server";
+} from "@jsudc/server/postgres";
 import { VolaClient } from "@vol-a/client";
 import { sql } from "drizzle-orm";
 import { buildApp } from "./app.ts";

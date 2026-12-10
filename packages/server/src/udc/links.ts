@@ -3,10 +3,11 @@ import { assertRegistryLinks, type CollectionRegistry } from "@jsudc/server";
 
 /**
  * A lookup into a controlled vocabulary: a `lookup` / `lookup_array` whose `ref` names a
- * `lookups.yaml` section (`files.kind` → `FileKinds`) and no collection. `@jsudc/core` 0.3
- * leaves such a field as it is (no `lookup: {collection, label_field}` block, "it names no
- * collection"), `@jsudc/react` draws its value as before, but the startup check of
- * `@jsudc/server` 0.3 (`udcPlugin` `checkLinks`) refuses it as a lookup without a target.
+ * `lookups.yaml` section (`files.kind` → `FileKinds`) and no collection. `@jsudc/core` (0.3
+ * through 0.15) leaves such a field as it is (no `lookup: {collection, label_field}` block, "it
+ * names no collection"), `@jsudc/react` draws its value as before, but the startup check of
+ * `@jsudc/server` (0.3, still 0.15: `udcPlugin` `checkLinks`) refuses it as a lookup without a
+ * target.
  */
 export function isVocabularyLookup(def: FieldDef): boolean {
   return isLookupType(def.type) && def.lookup === undefined && typeof def.ref === "string";

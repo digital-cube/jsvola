@@ -211,6 +211,8 @@ describe("UDC auth", () => {
     expect(response.json()).toEqual({ ok: true });
     expect(scopeForAction("list")).toBe("files:read");
     expect(scopeForAction("schema.add_field")).toBe("files:write");
+    expect(scopeForAction("mutate_many")).toBe("files:write");
+    expect(scopeForAction("source.read")).toBe("files:read");
     expect(actionOf("/vola/udc/list?x=1")).toBe("list");
     expect(actionOf("/vola/udc/tree.reparent")).toBe("tree.reparent");
     expect(actionOf("/vola/healthz")).toBeNull();
