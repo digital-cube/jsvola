@@ -1,6 +1,7 @@
 # Pull requests (and every push to main): lint, type check, build, unit tests with coverage,
-# E2E, the documents' relative links, a pack dry-run of every public package — then the Docker
-# image is built and checked against docker-compose.yaml.
+# E2E, the documents' relative links, a pack dry-run of every public package — on Node 24 (the
+# lowest `engines.node` promises) and Node 26 (what the image and the release build on) — then
+# the Docker image is built and checked against docker-compose.yaml.
 name: CI
 
 on:
@@ -18,9 +19,13 @@ permissions:
 
 jobs:
   test:
-    name: Lint, type check, build, test
+    name: Lint, type check, build, test (Node ${{ matrix.node }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [24, 26]
     services:
       postgres:
         image: postgres:16
@@ -46,7 +51,7 @@ jobs:
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v5
         with:
-          node-version: 24
+          node-version: ${{ matrix.node }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: System tools the thumbnail and OCR tests need (pdftoppm, tesseract eng+srp+deu)
@@ -73,6 +78,8 @@ jobs:
         if: always()
         run: |
           {
+            echo "Node ${{ matrix.node }}"
+            echo
             echo "| package | lines | statements | functions | branches |"
             echo "|---|---|---|---|---|"
             for f in packages/*/coverage/coverage-summary.json; do
@@ -88,7 +95,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: coverage
+          name: coverage-node${{ matrix.node }}
           path: packages/*/coverage/
           if-no-files-found: ignore
 
@@ -119,7 +126,7 @@ jobs:
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v5
         with:
-          node-version: 24
+          node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
