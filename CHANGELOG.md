@@ -7,6 +7,17 @@ Docker image share one version.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-10
+
+**On `@jsudc/*` 0.15 and Node 26.** Since 1.2.0: `@vol-a/server`, `@vol-a/client` and
+`@vol-a/react` are built on `@jsudc/core`, `@jsudc/react` and `@jsudc/server` 0.15.0 (were
+0.3.x); `@vol-a/react`'s `@jsudc/*` peer ranges are `^0.15.0` and **no longer accept `@jsudc`
+0.2 or 0.3**; the build, CI and the Docker image are on Node 26 LTS while `engines.node` stays
+`>=24`. Nothing changes on the wire, in the CLI, in configuration or in the database: no
+migration. An application that embeds `@vol-a/react` moves its own `@jsudc/core` and
+`@jsudc/react` to `^0.15.0` in the same step (or stays on `@vol-a/react` 1.2.0); every other
+consumer upgrades as usual.
+
 ### Changed
 
 - **`@jsudc/*` 0.15** (`@jsudc/core`, `@jsudc/react` and `@jsudc/server` 0.15.0, were 0.3.x)
@@ -25,12 +36,15 @@ Docker image share one version.
   rows), which vola does not use: vola's own subscribe stays
   ([docs/REALTIME.md](docs/REALTIME.md)).
 - **`@vol-a/react`'s `@jsudc/core` and `@jsudc/react` peer ranges are `^0.15.0`** (were
-  `^0.2.0 || ^0.3.0`): `@jsudc/react` 0.15 asks for `@jsudc/core` `^0.15.0`, so the two move
-  together. An application embedding `@vol-a/react` moves to `@jsudc/*` 0.15 with it. The new
-  optional peers of `@jsudc/react` 0.15 need nothing new: `@vol-a/react` draws on its root,
-  `/ui` and `/table` entries, whose `radix-ui`, `lucide-react` and `@tanstack/react-table` an
-  application already installs (as before).
-- **Node 26 builds**: the Docker image (`ARG NODE_VERSION=26`; corepack, which Node 25+ no
+  `^0.2.0 || ^0.3.0`; `@jsudc` 0.2 and 0.3 are **no longer accepted**): `@jsudc/react` 0.15
+  asks for `@jsudc/core` `^0.15.0`, so the two move together. An application embedding
+  `@vol-a/react` upgrades `@jsudc/core` and `@jsudc/react` to `^0.15.0` together with
+  `@vol-a/react` 1.3.0 (`pnpm add @vol-a/react@^1.3.0 @jsudc/core@^0.15.0 @jsudc/react@^0.15.0`);
+  one that cannot move yet stays on `@vol-a/react` 1.2.0. The new optional peers of
+  `@jsudc/react` 0.15 need nothing new: `@vol-a/react` draws on its root, `/ui` and `/table`
+  entries, whose `radix-ui`, `lucide-react` and `@tanstack/react-table` an application already
+  installs (as before).
+- **Node 26 LTS builds**: the Docker image (`ARG NODE_VERSION=26`; corepack, which Node 25+ no
   longer ships, comes from npm), the release workflow and every CI job other than the tests,
   which run on Node 24 and 26. `engines.node` stays `>=24` everywhere and `@types/node` stays
   `^24`: Node 24 LTS remains supported.
@@ -860,7 +874,8 @@ in eight phases, one ticket each; the detailed entries below follow them, newest
   timeouts, the demo's type list (Markdown), and what the purge goes by (each row's `created_at`).
   The quick starts poll `/vola/health/ready`: `up --wait` fails on podman.
 
-[Unreleased]: https://github.com/digital-cube/jsvola/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/digital-cube/jsvola/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/digital-cube/jsvola/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/digital-cube/jsvola/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/digital-cube/jsvola/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/digital-cube/jsvola/compare/v1.0.1...v1.1.0

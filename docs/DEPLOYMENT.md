@@ -47,8 +47,8 @@ docker run -d -p 8300:8300 \
   -e VOLA_DATABASE_URL=postgresql://vola:vola@db:5432/vola \
   -e VOLA_REDIS_URL=redis://redis:6379/0 \
   -v vola-data:/data -v ./secrets:/run/secrets/vola:ro \
-  ghcr.io/digital-cube/jsvola:1.2.0
-docker run … ghcr.io/digital-cube/jsvola:1.2.0 node dist/worker.js     # the worker
+  ghcr.io/digital-cube/jsvola:1.3.0
+docker run … ghcr.io/digital-cube/jsvola:1.3.0 node dist/worker.js     # the worker
 ```
 
 - Base `node:26-bookworm-slim` (`ARG NODE_VERSION`; the packages still support Node 24+); runs as the unprivileged `node` user; `WORKDIR /app`.

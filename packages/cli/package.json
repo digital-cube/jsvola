@@ -1,6 +1,6 @@
 {
   "name": "@vol-a/cli",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "JSVola CLI: tenants, API keys, migrations and the lookups vocabulary for @vol-a/server.",
   "license": "MIT",
   "repository": {
