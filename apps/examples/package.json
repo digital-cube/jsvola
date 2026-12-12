@@ -13,8 +13,8 @@
     "test:cov": "vitest run --coverage"
   },
   "dependencies": {
-    "@jsudc/core": "0.15.0",
-    "@jsudc/react": "0.15.0",
+    "@jsudc/core": "0.16.0",
+    "@jsudc/react": "0.16.0",
     "@tanstack/react-query": "5.104.4",
     "@tanstack/react-table": "^8.21.3",
     "@vol-a/client": "workspace:*",

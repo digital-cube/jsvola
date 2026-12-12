@@ -7,20 +7,20 @@ Docker image share one version.
 
 ## [Unreleased]
 
-## [1.3.0] - 2026-12-10
+## [1.3.0] - 2026-12-12
 
-**On `@jsudc/*` 0.15 and Node 26.** Since 1.2.0: `@vol-a/server`, `@vol-a/client` and
-`@vol-a/react` are built on `@jsudc/core`, `@jsudc/react` and `@jsudc/server` 0.15.0 (were
-0.3.x); `@vol-a/react`'s `@jsudc/*` peer ranges are `^0.15.0` and **no longer accept `@jsudc`
+**On `@jsudc/*` 0.16 and Node 26.** Since 1.2.0: `@vol-a/server`, `@vol-a/client` and
+`@vol-a/react` are built on `@jsudc/core`, `@jsudc/react` and `@jsudc/server` 0.16.0 (were
+0.3.x); `@vol-a/react`'s `@jsudc/*` peer ranges are `^0.16.0` and **no longer accept `@jsudc`
 0.2 or 0.3**; the build, CI and the Docker image are on Node 26 LTS while `engines.node` stays
 `>=24`. Nothing changes on the wire, in the CLI, in configuration or in the database: no
 migration. An application that embeds `@vol-a/react` moves its own `@jsudc/core` and
-`@jsudc/react` to `^0.15.0` in the same step (or stays on `@vol-a/react` 1.2.0); every other
+`@jsudc/react` to `^0.16.0` in the same step (or stays on `@vol-a/react` 1.2.0); every other
 consumer upgrades as usual.
 
 ### Changed
 
-- **`@jsudc/*` 0.15** (`@jsudc/core`, `@jsudc/react` and `@jsudc/server` 0.15.0, were 0.3.x)
+- **`@jsudc/*` 0.16** (`@jsudc/core`, `@jsudc/react` and `@jsudc/server` 0.16.0, were 0.3.x)
   in `@vol-a/server`, `@vol-a/client`, `@vol-a/react`, the examples site and the website.
   Nothing changes on the wire: the `files` collection's rows, filters, cursors and
   `GET /vola/udc/subscribe` are as before. Two things vola had to follow:
@@ -31,26 +31,32 @@ consumer upgrades as usual.
     `@vol-a/server` keeps running it itself without the `lookups.yaml` vocabulary lookups
     (`udc/links.ts`).
 
-  `@jsudc/server` 0.15 still has no transport for `capabilities.subscribe` (its sources answer
+  What an application sees in `@vol-a/react`'s file browser, which draws `@jsudc/react`'s data
+  view: every column of the files table has a resize handle on the right edge of its header
+  (0.16; a dragged width is kept in the browser, per collection), and a date value in the filter
+  builder (`created_at`, …) is picked in a calendar instead of the browser's own date input
+  (0.16). The filters sent and the rows shown are the same.
+
+  `@jsudc/server` 0.16 still has no transport for `capabilities.subscribe` (its sources answer
   `subscribe: false`); since 0.5 it has an SSE change feed (`GET /udc/changes`, ids without
   rows), which vola does not use: vola's own subscribe stays
   ([docs/REALTIME.md](docs/REALTIME.md)).
-- **`@vol-a/react`'s `@jsudc/core` and `@jsudc/react` peer ranges are `^0.15.0`** (were
-  `^0.2.0 || ^0.3.0`; `@jsudc` 0.2 and 0.3 are **no longer accepted**): `@jsudc/react` 0.15
-  asks for `@jsudc/core` `^0.15.0`, so the two move together. An application embedding
-  `@vol-a/react` upgrades `@jsudc/core` and `@jsudc/react` to `^0.15.0` together with
-  `@vol-a/react` 1.3.0 (`pnpm add @vol-a/react@^1.3.0 @jsudc/core@^0.15.0 @jsudc/react@^0.15.0`);
+- **`@vol-a/react`'s `@jsudc/core` and `@jsudc/react` peer ranges are `^0.16.0`** (were
+  `^0.2.0 || ^0.3.0`; `@jsudc` 0.2 and 0.3 are **no longer accepted**): `@jsudc/react` 0.16
+  asks for `@jsudc/core` `^0.16.0`, so the two move together. An application embedding
+  `@vol-a/react` upgrades `@jsudc/core` and `@jsudc/react` to `^0.16.0` together with
+  `@vol-a/react` 1.3.0 (`pnpm add @vol-a/react@^1.3.0 @jsudc/core@^0.16.0 @jsudc/react@^0.16.0`);
   one that cannot move yet stays on `@vol-a/react` 1.2.0. The new optional peers of
-  `@jsudc/react` 0.15 need nothing new: `@vol-a/react` draws on its root, `/ui` and `/table`
+  `@jsudc/react` 0.16 need nothing new: `@vol-a/react` draws on its root, `/ui` and `/table`
   entries, whose `radix-ui`, `lucide-react` and `@tanstack/react-table` an application already
   installs (as before).
 - **Node 26 LTS builds**: the Docker image (`ARG NODE_VERSION=26`; corepack, which Node 25+ no
   longer ships, comes from npm), the release workflow and every CI job other than the tests,
   which run on Node 24 and 26. `engines.node` stays `>=24` everywhere and `@types/node` stays
   `^24`: Node 24 LTS remains supported.
-- The tutorial program (`apps/tutorial/ticket-desk`) is on `@jsudc/*` `^0.15.0`, with the
+- The tutorial program (`apps/tutorial/ticket-desk`) is on `@jsudc/*` `^0.16.0`, with the
   Postgres helpers from `@jsudc/server/postgres` (moved there in 0.7) and `@vol-a/*` tarballs
-  built on 0.15.
+  built on 0.16.
 
 ## [1.2.0] - 2026-11-18
 

@@ -11,9 +11,9 @@ pnpm add @vol-a/react @vol-a/client @jsudc/react @jsudc/core @tanstack/react-que
 # the peers @jsudc/react needs for its table: radix-ui lucide-react @tanstack/react-table
 ```
 
-`@jsudc/react` and `@jsudc/core` are peers in `^0.15.0`. Take the two from the same line:
-`@jsudc/react` 0.15 needs `@jsudc/core` 0.15. An application on `@jsudc/*` 0.2 or 0.3 stays on
-`@vol-a/react` 1.2.0 until it moves to 0.15.
+`@jsudc/react` and `@jsudc/core` are peers in `^0.16.0`. Take the two from the same line:
+`@jsudc/react` 0.16 needs `@jsudc/core` 0.16. An application on `@jsudc/*` 0.2 or 0.3 stays on
+`@vol-a/react` 1.2.0 until it moves to 0.16.
 
 ```tsx
 import "@jsudc/react/styles.css";
