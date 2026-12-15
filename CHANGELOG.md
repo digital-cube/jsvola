@@ -7,6 +7,54 @@ Docker image share one version.
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-15
+
+**On `@jsudc/*` 0.18.** Since 1.3.0: `@vol-a/server`, `@vol-a/client` and `@vol-a/react` are
+built on `@jsudc/core`, `@jsudc/react` and `@jsudc/server` 0.18.0 (were 0.16.0);
+`@vol-a/react`'s `@jsudc/*` peer ranges are `^0.18.0` and **no longer accept `@jsudc` 0.16**.
+No code of vola had to change: 0.17 and 0.18 add to `@jsudc`'s planner and kanban, which vola
+does not draw. Nothing changes on the wire, in the CLI, in configuration or in the database: no
+migration. An application that embeds `@vol-a/react` moves its own `@jsudc/core` and
+`@jsudc/react` to `^0.18.0` in the same step (or stays on `@vol-a/react` 1.3.0); every other
+consumer upgrades as usual.
+
+### Changed
+
+- **`@jsudc/*` 0.18** (`@jsudc/core`, `@jsudc/react` and `@jsudc/server` 0.18.0, were 0.16.0)
+  in `@vol-a/server`, `@vol-a/client`, `@vol-a/react`, the examples site and the website.
+  Nothing changes on the wire: the `files` collection's rows, filters, cursors and
+  `GET /vola/udc/subscribe` are as before. What the two releases bring is in the planner (0.17:
+  the Day over a range of days, `hideEmptyRows`, `renderCardActions`, `unplaced.side`,
+  `focusRange`) and in the kanban (0.18: columns that fold on the plain board, the column menu's
+  Move left / Move right / Collapse, `bucketActions`, `data-landed`, `data-part` hooks). For
+  vola that means:
+  - no new built-in action (`@jsudc/core`'s action set is 0.16's), so no new permission behind
+    vola's auth: `mutate`, `mutate_many` and the other writes ask for `files:write` as before;
+  - `@jsudc/server` 0.18 is 0.16's code (only its `@jsudc/core` peer range moved): its startup
+    check still refuses a `lookup` without a target collection, so `@vol-a/server` keeps running
+    it itself without the `lookups.yaml` vocabulary lookups (`udc/links.ts`).
+
+  `@vol-a/react`'s file browser, which draws `@jsudc/react`'s data view as a table, looks and
+  behaves as on 1.3.0: the table, the filter builder and the UI kit of `@jsudc/react` 0.18 are
+  0.16's, and the new `kanban_options` / `planner_options` keys are read only by a view that has
+  those blocks (the `files` view has neither).
+
+  `@jsudc/server` 0.18 still has no transport for `capabilities.subscribe` (its sources answer
+  `subscribe: false`), and its SSE change feed (`GET /udc/changes`, ids without rows) is as in
+  0.16; vola does not use it: vola's own subscribe stays
+  ([docs/REALTIME.md](docs/REALTIME.md)).
+- **`@vol-a/react`'s `@jsudc/core` and `@jsudc/react` peer ranges are `^0.18.0`** (were
+  `^0.16.0`; `@jsudc` 0.16 is **no longer accepted**, and no `@vol-a/react` release takes 0.17):
+  `@jsudc/react` 0.18 asks for `@jsudc/core` `^0.18.0`, so the two move together. An application
+  embedding `@vol-a/react` upgrades `@jsudc/core` and `@jsudc/react` to `^0.18.0` together with
+  `@vol-a/react` 1.4.0 (`pnpm add @vol-a/react@^1.4.0 @jsudc/core@^0.18.0 @jsudc/react@^0.18.0`);
+  one that cannot move yet stays on `@vol-a/react` 1.3.0. Apart from that range the peers of
+  `@jsudc/react` 0.18 are 0.16's: nothing new to install.
+- The tutorial program (`apps/tutorial/ticket-desk`) is on `@jsudc/*` `^0.18.0`, with `@vol-a/*`
+  1.4.0 tarballs built on 0.18. Its board is the one kanban in this repository, and 0.18 shows
+  there: Delete in a column's menu is always labelled "Delete bucket" and is disabled for a
+  column that holds cards, with the reason as its tooltip (0.16 wrote the reason as the label).
+
 ## [1.3.0] - 2026-12-12
 
 **On `@jsudc/*` 0.16 and Node 26.** Since 1.2.0: `@vol-a/server`, `@vol-a/client` and
@@ -880,7 +928,8 @@ in eight phases, one ticket each; the detailed entries below follow them, newest
   timeouts, the demo's type list (Markdown), and what the purge goes by (each row's `created_at`).
   The quick starts poll `/vola/health/ready`: `up --wait` fails on podman.
 
-[Unreleased]: https://github.com/digital-cube/jsvola/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/digital-cube/jsvola/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/digital-cube/jsvola/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/digital-cube/jsvola/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/digital-cube/jsvola/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/digital-cube/jsvola/compare/v1.1.0...v1.1.1
