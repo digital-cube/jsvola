@@ -73,9 +73,24 @@ export function pdftoppmArgs(pdf: string, outPrefix: string, maxPages: number): 
   return ["-r", String(OCR_PDF_DPI), "-png", "-f", "1", "-l", String(maxPages), pdf, outPrefix];
 }
 
+/**
+ * The environment `tesseract` reads a page in: this process's, with `OMP_THREAD_LIMIT=1` unless
+ * the operator set a limit of their own. tesseract starts several OpenMP threads per process
+ * and the worker runs `VOLA_WORKER_CONCURRENCY` jobs at once: two passes side by side on a
+ * four-core machine fight over the cores instead of reading — a page that takes a second took
+ * 18 to 60 — and every job queued behind them, thumbnails included, waits that long. One
+ * thread per process costs a pass on its own nothing measurable; the worker's concurrency is
+ * what uses the cores.
+ */
+export function tesseractEnv(env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  return env.OMP_THREAD_LIMIT ? env : { ...env, OMP_THREAD_LIMIT: "1" };
+}
+
 export interface RunOptions {
   /** Wall-clock limit; past it the process is killed and the run is a `timeout`. */
   timeoutMs: number;
+  /** The process's environment; absent: this process's. */
+  env?: NodeJS.ProcessEnv | undefined;
   /** Most stdout bytes kept; past it the process is killed (`output_too_large`). Default 10 MiB. */
   maxOutputBytes?: number | undefined;
   /** Bytes written to the process's stdin (the input of a tool reading `stdin` / `-`); absent: stdin closed. */
@@ -101,6 +116,7 @@ export function runCapped(
       shell: false,
       detached: process.platform !== "win32",
       windowsHide: true,
+      ...(options.env ? { env: options.env } : {}),
     }) as ChildProcessWithoutNullStreams;
     if (options.stdin) {
       child.stdin.on("error", () => undefined); // EPIPE when the tool gives up early: `close` reports
@@ -286,7 +302,11 @@ export async function extractText(
   const tesseract = options.tesseract ?? DEFAULT_TESSERACT;
   const pdftoppm = options.pdftoppm ?? DEFAULT_PDFTOPPM;
   const lang = options.langs.join("+");
-  const run: RunOptions = { timeoutMs: options.timeoutMs, maxOutputBytes: options.maxOutputBytes };
+  const run: RunOptions = {
+    timeoutMs: options.timeoutMs,
+    maxOutputBytes: options.maxOutputBytes,
+    env: tesseractEnv(),
+  };
   const dir = await mkdtemp(join(tmpdir(), "vola-ocr-"));
   try {
     const input = join(dir, source.mimeType === "application/pdf" ? "in.pdf" : "in");
@@ -348,6 +368,7 @@ export async function extractTextFromBuffer(
       timeoutMs: options.timeoutMs,
       maxOutputBytes: options.maxOutputBytes,
       stdin: input,
+      env: tesseractEnv(),
     });
   if (mimeType !== "application/pdf") {
     return { text: tidy(await run(plain)), pages: 1, lang };

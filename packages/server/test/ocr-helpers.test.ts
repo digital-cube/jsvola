@@ -2,15 +2,17 @@ import { chmod, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { ConfigError, loadConfig } from "../src/config.js";
 import {
   extractText,
+  extractTextFromBuffer,
   OcrError,
   pdftoppmArgs,
   probeTesseract,
   runCapped,
   tesseractArgs,
+  tesseractEnv,
 } from "../src/services/ocr.js";
 import { FilesystemBackend } from "../src/storage/index.js";
 import { needsSqlMatch } from "../src/udc/files-source.js";
@@ -237,6 +239,51 @@ describe("extractText", () => {
       ),
     ).toBe("failed");
     expect(await tempDirs()).toEqual(tempDirsBefore);
+  });
+});
+
+describe("tesseract's OpenMP threads", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("tesseractEnv adds OMP_THREAD_LIMIT=1 and leaves an operator's own limit alone", () => {
+    expect(tesseractEnv({ PATH: "/usr/bin" })).toEqual({ PATH: "/usr/bin", OMP_THREAD_LIMIT: "1" });
+    expect(tesseractEnv({ PATH: "/usr/bin", OMP_THREAD_LIMIT: "" })).toEqual({
+      PATH: "/usr/bin",
+      OMP_THREAD_LIMIT: "1",
+    });
+    expect(tesseractEnv({ PATH: "/usr/bin", OMP_THREAD_LIMIT: "4" })).toEqual({
+      PATH: "/usr/bin",
+      OMP_THREAD_LIMIT: "4",
+    });
+  });
+
+  it("every tesseract run gets one thread: an image, each page of a PDF, the pass from memory", async () => {
+    vi.stubEnv("OMP_THREAD_LIMIT", undefined);
+    const tesseract = await script("tesseract-threads", 'printf "threads=%s" "$OMP_THREAD_LIMIT"');
+    const options = { langs: ["eng"], maxPages: 2, timeoutMs: 5000, tesseract };
+    const image = await extractText(storage, { hash: pngHash, mimeType: "image/png" }, options);
+    expect(image.text).toBe("threads=1");
+    const pdf = await extractText(
+      storage,
+      { hash: pdfHash, mimeType: "application/pdf" },
+      { ...options, pdftoppm: fakePdftoppm },
+    );
+    expect(pdf.text.split("\f")).toEqual(["threads=1", "threads=1"]);
+    const memory = await extractTextFromBuffer(await pngFixture(), "image/png", options);
+    expect(memory.text).toBe("threads=1");
+  });
+
+  it("the worker's own OMP_THREAD_LIMIT reaches tesseract unchanged", async () => {
+    vi.stubEnv("OMP_THREAD_LIMIT", "3");
+    const tesseract = await script("tesseract-threads", 'printf "threads=%s" "$OMP_THREAD_LIMIT"');
+    const image = await extractText(
+      storage,
+      { hash: pngHash, mimeType: "image/png" },
+      { langs: ["eng"], maxPages: 2, timeoutMs: 5000, tesseract },
+    );
+    expect(image.text).toBe("threads=3");
   });
 });
 

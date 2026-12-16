@@ -22,6 +22,17 @@ Docker image share one version.
   for whoever pulls the image. A failed architecture can be re-run alone
   ([CONTRIBUTING.md](docs/CONTRIBUTING.md#releasing)).
 
+### Fixed
+
+- **Two OCR passes at once no longer stall the worker on a four-core machine.** `tesseract`
+  starts several OpenMP threads per process and the worker runs `VOLA_WORKER_CONCURRENCY` (2)
+  jobs side by side; on four cores two passes fought over them, and a page that takes about a
+  second took 18 to 60 (measured with tesseract 5.5, `eng+srp+deu`). Both worker slots were
+  then busy, so every job queued behind — thumbnails included — waited, and `/thumb` kept
+  answering `202` for that long. The worker now runs `tesseract` with `OMP_THREAD_LIMIT=1`;
+  a pass on its own is as fast as before. An `OMP_THREAD_LIMIT` set in the worker's
+  environment is passed through unchanged ([DEPLOYMENT.md](docs/DEPLOYMENT.md#ocr)).
+
 ## [1.4.0] - 2026-12-16
 
 **On `@jsudc/*` 0.19.** Since 1.3.0: `@vol-a/server`, `@vol-a/client` and `@vol-a/react` are

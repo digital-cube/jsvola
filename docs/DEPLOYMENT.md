@@ -288,6 +288,12 @@ stops the worker at start with a clear line. OCR runs only on plain and `tenant`
 files; `keyring` / `caller` files get none ([CRYPTO.md § 11](CRYPTO.md#11-thumbnails-and-ocr-of-encrypted-files-phase-63)).
 To turn it off everywhere: `VOLA_OCR_ENABLED=0` on the server (no job is created).
 
+The worker runs `tesseract` with `OMP_THREAD_LIMIT=1`: one thread per pass, and
+`VOLA_WORKER_CONCURRENCY` passes at once. Left to itself tesseract starts several OpenMP
+threads per process, and two passes side by side on a four-core machine take many times longer
+than one after the other — while they hold the worker, thumbnails wait too. To decide otherwise,
+set `OMP_THREAD_LIMIT` in the worker's environment; it is passed through as it is.
+
 ## Behind a reverse proxy
 
 - Set `VOLA_PUBLIC_URL=https://files.example.com` so share links are built on the public origin
