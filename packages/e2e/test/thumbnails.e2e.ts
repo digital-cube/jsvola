@@ -11,6 +11,7 @@ import {
 import { eq } from "drizzle-orm";
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
+import { waitDeadline, waitForThumbnail, waitUntil } from "./wait.js";
 
 const server = inject("server");
 const hasWorker = inject("worker");
@@ -47,7 +48,9 @@ describe.skipIf(Boolean(process.env.VOLA_E2E_URL) || !hasWorker)(
       await handle.close();
     });
 
-    it("uploads a JPEG, sees PENDING, gets 202 then 200 from the worker, and DONE in info", async () => {
+    it("uploads a JPEG, sees PENDING, gets 202 then 200 from the worker, and DONE in info", async ({
+      task,
+    }) => {
       const jpeg = await sharp({
         create: { width: 300, height: 200, channels: 3, background: { r: 200, g: 30, b: 30 } },
       })
@@ -71,35 +74,27 @@ describe.skipIf(Boolean(process.env.VOLA_E2E_URL) || !hasWorker)(
         expect((await first.arrayBuffer()).byteLength).toBeLessThan(200);
       }
 
-      const deadline = Date.now() + 30_000;
-      let ready: Response | null = null;
-      while (Date.now() < deadline) {
-        const response = await fetch(`${base()}/${info.id}/thumb/128?crop=fit`, {
-          headers: auth(),
-        });
-        if (response.status === 200) {
-          ready = response;
-          break;
-        }
-        expect(response.status).toBe(202);
-        await new Promise((resolve) => setTimeout(resolve, 150));
-      }
-      expect(ready, "the worker did not render the thumbnail in 30 s").not.toBeNull();
-      expect(ready?.headers.get("x-thumbnail-status")).toBe("ready");
-      expect(ready?.headers.get("cache-control")).toBe("private, max-age=86400");
-      const bytes = Buffer.from(await (ready as Response).arrayBuffer());
+      const deadline = waitDeadline(task);
+      const ready = await waitForThumbnail(`${base()}/${info.id}/thumb/128?crop=fit`, {
+        headers: auth(),
+        deadline,
+        infoUrl: `${base()}/${info.id}/info`,
+      });
+      expect(ready.headers.get("x-thumbnail-status")).toBe("ready");
+      expect(ready.headers.get("cache-control")).toBe("private, max-age=86400");
+      const bytes = Buffer.from(await ready.arrayBuffer());
       const meta = await sharp(bytes).metadata();
       expect([meta.format, meta.width, meta.height]).toEqual(["webp", 128, 128]);
 
       // The four default renditions settle too; the aggregate becomes DONE.
-      let status = "";
-      while (Date.now() < deadline) {
+      await waitUntil("processing_status DONE", deadline, async () => {
         const response = await fetch(`${base()}/${info.id}/info`, { headers: auth() });
-        status = ((await response.json()) as { processing_status: string }).processing_status;
-        if (status === "DONE") break;
-        await new Promise((resolve) => setTimeout(resolve, 150));
-      }
-      expect(status).toBe("DONE");
+        const status = ((await response.json()) as { processing_status: string | null })
+          .processing_status;
+        return status === "DONE"
+          ? { done: true, value: status }
+          : { done: false, saw: `processing_status ${status}` };
+      });
       for (const size of THUMBNAIL_SIZES) {
         const response = await fetch(`${base()}/${info.id}/thumb/${size}`, {
           method: "HEAD",
@@ -112,6 +107,6 @@ describe.skipIf(Boolean(process.env.VOLA_E2E_URL) || !hasWorker)(
       const bad = await fetch(`${base()}/${info.id}/thumb/100`, { headers: auth() });
       expect(bad.status).toBe(400);
       expect(((await bad.json()) as { error: { code: string } }).error.code).toBe("invalid_size");
-    });
+    }, 30_000);
   },
 );

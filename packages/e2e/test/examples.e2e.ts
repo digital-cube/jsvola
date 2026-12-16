@@ -12,6 +12,7 @@ import { FileInfoSchema, FileListSchema, ShareCreatedSchema } from "@vol-a/core"
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { startServer, stop } from "./spawn.js";
+import { waitDeadline, waitForThumbnail } from "./wait.js";
 
 const server = inject("server");
 const examples = inject("examples");
@@ -142,23 +143,24 @@ describe.skipIf(!examples)("the examples site (built server)", () => {
       expect(write.status).toBe(403);
     });
 
-    it("gets a thumbnail (202 first with a worker, then 200) and the public clip with Range → 206", async () => {
+    it("gets a thumbnail (202 first with a worker, then 200) and the public clip with Range → 206", async ({
+      task,
+    }) => {
       const list = FileListSchema.parse(
         await (await fetch(`${instance()}?limit=200`, { headers: auth() })).json(),
       );
       const aurora = list.files.find((f) => f.slug === "aurora");
       const clip = list.files.find((f) => f.slug === "clip");
       expect(aurora && clip).toBeTruthy();
-      let status = 0;
-      for (let i = 0; i < 30 && status !== 200; i++) {
-        const thumb = await fetch(`${instance()}/${aurora?.id}/thumb/128?crop=fit`, {
-          headers: auth(),
-        });
-        status = thumb.status;
-        expect([200, 202]).toContain(status);
-        if (status === 202) await new Promise((r) => setTimeout(r, 500));
-      }
-      expect(status).toBe(200);
+      // A rendition the seeding did not queue: the worker gets to it after the pack's own
+      // jobs (four renditions and an OCR pass per picture), however long those take here.
+      const thumb = await waitForThumbnail(`${instance()}/${aurora?.id}/thumb/128?crop=fit`, {
+        headers: auth(),
+        deadline: waitDeadline(task),
+        infoUrl: `${instance()}/${aurora?.id}/info`,
+      });
+      expect(thumb.headers.get("content-type")).toBe("image/webp");
+      expect((await thumb.arrayBuffer()).byteLength).toBeGreaterThan(200); // not the placeholder
       const part = await fetch(`${server}/public/${clip?.id}`, {
         headers: { range: "bytes=100-199" },
       });

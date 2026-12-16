@@ -4,7 +4,8 @@ import { existsSync } from "node:fs";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { generateApiKey, generateKeyLine, loadConfig } from "@vol-a/server";
+import { connect, generateApiKey, generateKeyLine, loadConfig, schema } from "@vol-a/server";
+import { eq } from "drizzle-orm";
 import { Redis } from "ioredis";
 import type { TestProject } from "vitest/node";
 import { spawnProcess, startServer, stop, UI_DIR, WORKER_ENTRY } from "./spawn.js";
@@ -17,9 +18,10 @@ import { spawnProcess, startServer, stop, UI_DIR, WORKER_ENTRY } from "./spawn.j
  *   `VOLA_DEMO_WRITE_KEY` in the environment the examples suite uses those keys.
  * - otherwise the built server (`packages/server/dist/server.js`) is started on a free port
  *   against the test database (`VOLA_DATABASE_URL_TEST`) and `VOLA_REDIS_URL` — with the
- *   examples on (two fresh demo keys, the built site of `apps/examples/dist` at `/` when it
- *   exists) — and, with Redis, the built worker (`dist/worker.js`) next to it on a private
- *   queue prefix, so the thumbnail suite exercises the real two-process path.
+ *   examples on (two fresh demo keys, a demo tenant of this run alone, the built site of
+ *   `apps/examples/dist` at `/` when it exists) — and, with Redis, the built worker
+ *   (`dist/worker.js`) next to it on a private queue prefix, so the thumbnail suite exercises
+ *   the real two-process path.
  */
 
 declare module "vitest" {
@@ -65,7 +67,12 @@ export default async function setup({ provide }: TestProject) {
   await writeFile(keyFile, `${generateKeyLine()}\n`, { mode: 0o600 });
   const pepperFile = join(storagePath, "vola.pepper");
   await writeFile(pepperFile, `${generateKeyLine()}\n`, { mode: 0o600 });
-  const queuePrefix = `vola-e2e-${randomUUID().slice(0, 8)}`;
+  const run = randomUUID().slice(0, 8);
+  const queuePrefix = `vola-e2e-${run}`;
+  // The demo tenant is this run's own, like its storage directory: the seeder leaves a slug
+  // that already holds the same bytes alone, so the rows of an earlier run — whose blobs went
+  // with that run's directory — would be "unchanged" files nothing can read or render.
+  const demoTenant = `demo-e2e-${run}`;
   const examples = { apiKey: generateApiKey("test").key, writeKey: generateApiKey("test").key };
   const ui = existsSync(join(UI_DIR, "index.html"));
   const env: Record<string, string> = {
@@ -81,7 +88,7 @@ export default async function setup({ provide }: TestProject) {
     VOLA_EXAMPLES: "true",
     VOLA_DEMO_API_KEY: examples.apiKey,
     VOLA_DEMO_WRITE_KEY: examples.writeKey,
-    VOLA_DEMO_TENANT: "demo-e2e",
+    VOLA_DEMO_TENANT: demoTenant,
     VOLA_DEMO_PURGE_INTERVAL_MIN: "0",
     ...(ui ? { VOLA_UI_DIR: UI_DIR } : {}),
   };
@@ -97,6 +104,13 @@ export default async function setup({ provide }: TestProject) {
   provide("serverEnv", serverEnv);
   return async () => {
     await Promise.all([stop(server), stop(worker)]);
+    // The demo tenant goes with the blobs its files pointed at (removed below).
+    const handle = connect(config.testDatabaseUrl, { max: 1 });
+    try {
+      await handle.db.delete(schema.tenants).where(eq(schema.tenants.slug, demoTenant));
+    } finally {
+      await handle.close();
+    }
     if (config.redisUrl) {
       // The private queue keys of this run.
       const redis = new Redis(config.redisUrl, { maxRetriesPerRequest: null });
