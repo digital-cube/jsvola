@@ -7,6 +7,21 @@ Docker image share one version.
 
 ## [Unreleased]
 
+### Changed
+
+- **The release builds the `linux/arm64` image on an arm64 runner, not under QEMU emulation.**
+  The *Release* workflow built both architectures in one job on an amd64 runner; the emulated
+  arm64 half could crash for reasons that had nothing to do with the code (`v1.4.0`: `qemu:
+  uncaught target signal 4 (Illegal instruction)` in `pnpm install`), and because the GitHub
+  release and npm wait for the image, the release then stopped until somebody re-ran the job.
+  Now each architecture is built on a runner of its own (`ubuntu-latest`, `ubuntu-24.04-arm`)
+  and pushed by digest, and a last job publishes the two as one manifest list under the same
+  tags as before (`X.Y.Z`, `X.Y`, `X`, `latest`, `edge`, the branch, `sha-<short>`), after
+  checking that both architectures and their SBOM and provenance attestations are in it;
+  GitHub's build provenance is signed for the digest of that list, as it was. Nothing changes
+  for whoever pulls the image. A failed architecture can be re-run alone
+  ([CONTRIBUTING.md](docs/CONTRIBUTING.md#releasing)).
+
 ## [1.4.0] - 2026-12-16
 
 **On `@jsudc/*` 0.19.** Since 1.3.0: `@vol-a/server`, `@vol-a/client` and `@vol-a/react` are

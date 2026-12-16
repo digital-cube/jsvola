@@ -5,6 +5,13 @@
 #                    a GitHub release (notes from CHANGELOG.md) and the @vol-a/* npm packages
 #                    (@vol-a/core, @vol-a/lookups, @vol-a/server, @vol-a/client, @vol-a/react, @vol-a/cli;
 #                    packages/e2e and apps/examples are private and never published).
+# - run by hand    → (workflow_dispatch on a branch) the image only, as :<branch> and :sha-<short>.
+# The image is built once per architecture, each on a runner of that architecture (`image-build`:
+# linux/amd64 on ubuntu-latest, linux/arm64 on ubuntu-24.04-arm — no QEMU emulation), and pushed
+# by digest with its SBOM and provenance. `image` then publishes the two as one manifest list
+# under the tags, checks that both architectures and their attestations are in it, and signs
+# the digest of that list (the one `docker pull` resolves a tag to) with GitHub's build
+# provenance. The GitHub release and npm wait for `image`: the image first, then npm.
 # The tag must equal the version in package.json (bump every package, then `git tag vX.Y.Z`).
 # The npm step needs the NPM_TOKEN repository secret (an npm automation token of an account that
 # may publish to the @vol-a scope); without it the packages are not published, with a warning.
@@ -22,6 +29,16 @@ concurrency:
 
 env:
   IMAGE: ghcr.io/${{ github.repository }}
+  # The image's tags, for docker/metadata-action. Both image jobs read them: `image-build` for
+  # the labels (org.opencontainers.image.version follows the tags), `image` to publish.
+  IMAGE_TAGS: |
+    type=semver,pattern={{version}}
+    type=semver,pattern={{major}}.{{minor}}
+    type=semver,pattern={{major}},enable=${{ !startsWith(github.ref, 'refs/tags/v0.') }}
+    type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') }}
+    type=raw,value=edge,enable={{is_default_branch}}
+    type=ref,event=branch
+    type=sha,format=short
 
 jobs:
   version:
@@ -96,19 +113,32 @@ jobs:
       - name: Pack dry-run of every public package
         run: pnpm pack:dry
 
-  image:
-    name: Docker image → ghcr.io
+  # One architecture per runner of that architecture. Nothing is tagged here: each build is
+  # pushed by digest (an index of the image, its SBOM and its provenance) and handed to `image`.
+  image-build:
+    name: Docker image (linux/${{ matrix.arch }})
     needs: version
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
+    strategy:
+      # The other architecture finishes (and fills its cache) when one fails, so that
+      # "Re-run failed jobs" repeats the failed one only.
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
     permissions:
       contents: read
       packages: write
-      id-token: write
-      attestations: write
+    outputs:
+      # Each matrix job sets the output named after its own architecture.
+      amd64: ${{ steps.digest.outputs.amd64 }}
+      arm64: ${{ steps.digest.outputs.arm64 }}
     steps:
       - uses: actions/checkout@v5
-      - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
         with:
@@ -119,31 +149,140 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: ${{ env.IMAGE }}
-          tags: |
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=semver,pattern={{major}},enable=${{ !startsWith(github.ref, 'refs/tags/v0.') }}
-            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') }}
-            type=raw,value=edge,enable={{is_default_branch}}
-            type=ref,event=branch
-            type=sha,format=short
-      - id: push
+          tags: ${{ env.IMAGE_TAGS }}
+      - id: build
         uses: docker/build-push-action@v6
         with:
           context: .
-          platforms: linux/amd64,linux/arm64
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
+          platforms: linux/${{ matrix.arch }}
           labels: ${{ steps.meta.outputs.labels }}
           build-args: VERSION=${{ github.ref_type == 'tag' && needs.version.outputs.version || github.sha }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          cache-from: type=gha,scope=image-linux-${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=image-linux-${{ matrix.arch }}
           provenance: mode=max
           sbom: true
+      - id: digest
+        name: Digest for the manifest list
+        env:
+          ARCH: ${{ matrix.arch }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          case "$DIGEST" in
+            sha256:*) ;;
+            *) echo "::error::the linux/$ARCH build reported no digest ('$DIGEST')"; exit 1 ;;
+          esac
+          echo "$ARCH=$DIGEST" >> "$GITHUB_OUTPUT"
+          echo "linux/$ARCH → \`$IMAGE@$DIGEST\`" >> "$GITHUB_STEP_SUMMARY"
+
+  # The job the release waits for (`needs: image` below): both architectures as one manifest
+  # list under the tags, checked and signed.
+  image:
+    name: Docker image → ghcr.io
+    needs: image-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    env:
+      AMD64: ${{ needs.image-build.outputs.amd64 }}
+      ARM64: ${{ needs.image-build.outputs.arm64 }}
+    defaults:
+      run:
+        shell: bash # with `-o pipefail`: a failed `imagetools inspect | jq` fails the step
+    steps:
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE }}
+          tags: ${{ env.IMAGE_TAGS }}
+      - name: Both architectures were built, each with its SBOM and provenance
+        run: |
+          # What `image-build` pushed for an architecture is an index of two manifests: the
+          # image, and an attestation manifest that points at it and holds the in-toto
+          # statements (SPDX SBOM, SLSA provenance). Nothing is tagged before this passes.
+          for arch in amd64 arm64; do
+            case "$arch" in amd64) pushed=$AMD64 ;; arm64) pushed=$ARM64 ;; esac
+            case "$pushed" in
+              sha256:*) ;;
+              *) echo "::error::no digest from the linux/$arch build ('$pushed')"; exit 1 ;;
+            esac
+            index=$(docker buildx imagetools inspect --raw "$IMAGE@$pushed")
+            image=$(jq -r --arg a "$arch" \
+              '[.manifests[]? | select(.platform.os == "linux" and .platform.architecture == $a)]
+               | if length == 1 then .[0].digest else "" end' <<<"$index")
+            [ -n "$image" ] || { echo "::error::$pushed is not a linux/$arch image"; exit 1; }
+            attestation=$(jq -r --arg d "$image" \
+              '[.manifests[] | select(.annotations["vnd.docker.reference.type"] == "attestation-manifest"
+                                      and .annotations["vnd.docker.reference.digest"] == $d)]
+               | if length == 1 then .[0].digest else "" end' <<<"$index")
+            [ -n "$attestation" ] || { echo "::error::linux/$arch ($image) has no attestation manifest"; exit 1; }
+            predicates=$(docker buildx imagetools inspect --raw "$IMAGE@$attestation" \
+              | jq -r '[.layers[].annotations["in-toto.io/predicate-type"] // empty] | join(" ")')
+            for wanted in https://spdx.dev/Document https://slsa.dev/provenance/; do
+              case " $predicates" in
+                *" $wanted"*) ;;
+                *) echo "::error::linux/$arch ($image) has no $wanted attestation (found: $predicates)"; exit 1 ;;
+              esac
+            done
+            echo "linux/$arch $image, attestations $attestation: $predicates"
+          done
+      - id: list
+        name: Manifest list of both architectures under the tags
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+          VERSION_TAG: ${{ steps.meta.outputs.version }}
+        run: |
+          tags=()
+          while IFS= read -r tag; do
+            [ -z "$tag" ] || tags+=(--tag "$tag")
+          done <<<"$TAGS"
+          [ "${#tags[@]}" -gt 0 ] || { echo "::error::docker/metadata-action gave no tags"; exit 1; }
+          # The sources are the two indexes: their manifests (image and attestations) become
+          # the manifests of the list, byte for byte, so the attestations still point at them.
+          docker buildx imagetools create "${tags[@]}" "$IMAGE@$AMD64" "$IMAGE@$ARM64"
+          digest=$(docker buildx imagetools inspect "$IMAGE:$VERSION_TAG" --format '{{json .Manifest}}' | jq -r .digest)
+          case "$digest" in
+            sha256:*) ;;
+            *) echo "::error::could not read the digest of $IMAGE:$VERSION_TAG ('$digest')"; exit 1 ;;
+          esac
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - name: The list holds both images and their attestations
+        env:
+          DIGEST: ${{ steps.list.outputs.digest }}
+        run: |
+          list=$(docker buildx imagetools inspect --raw "$IMAGE@$DIGEST")
+          for pushed in "$AMD64" "$ARM64"; do
+            for manifest in $(docker buildx imagetools inspect --raw "$IMAGE@$pushed" | jq -r '.manifests[].digest'); do
+              jq -e --arg d "$manifest" 'any(.manifests[]; .digest == $d)' <<<"$list" >/dev/null \
+                || { echo "::error::$manifest (from $pushed) is not in the manifest list $DIGEST"; exit 1; }
+            done
+          done
+          [ "$(jq '.manifests | length' <<<"$list")" -eq 4 ] \
+            || { echo "::error::the manifest list $DIGEST should hold 2 images and 2 attestation manifests"; exit 1; }
+          docker buildx imagetools inspect "$IMAGE@$DIGEST"
+          {
+            echo "\`$IMAGE@$DIGEST\`"
+            echo
+            echo '```'
+            docker buildx imagetools inspect "$IMAGE@$DIGEST"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      # GitHub's signed build provenance, for the digest a tag resolves to:
+      #   gh attestation verify oci://ghcr.io/digital-cube/jsvola:X.Y.Z --repo digital-cube/jsvola
       - uses: actions/attest-build-provenance@v3
         with:
           subject-name: ${{ env.IMAGE }}
-          subject-digest: ${{ steps.push.outputs.digest }}
+          subject-digest: ${{ steps.list.outputs.digest }}
           push-to-registry: true
 
   github-release:

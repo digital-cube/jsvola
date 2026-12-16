@@ -170,6 +170,26 @@ and is skipped with a warning when the secret is absent, so a tag without it sti
 the image and the GitHub release. `packages/e2e` and `apps/examples` are `private` and never
 published.
 
+The image is built once per architecture, each on a GitHub runner of that architecture — the
+jobs *Docker image (linux/amd64)* on `ubuntu-latest` and *Docker image (linux/arm64)* on
+`ubuntu-24.04-arm`; nothing is emulated — and pushed by digest with its SBOM and provenance.
+*Docker image → ghcr.io* then publishes the two as one manifest list under the tags, checks that
+the list holds both architectures and the attestations of each, and signs the digest of the
+list (the one a tag resolves to) with GitHub's build provenance. The GitHub release and npm wait
+for that job: the image first, then npm. To check a published image:
+
+```sh
+docker buildx imagetools inspect ghcr.io/digital-cube/jsvola:X.Y.Z   # linux/amd64, linux/arm64, an attestation manifest for each
+gh attestation verify oci://ghcr.io/digital-cube/jsvola:X.Y.Z --repo digital-cube/jsvola
+```
+
+When one architecture fails for a reason that is not the code (a runner, the network), *Re-run
+failed jobs* on the run repeats that architecture and the jobs that wait for it; the other
+architecture is not built again. The workflow can also be run by hand on a branch (*Run
+workflow* in the Actions tab, or `gh workflow run release.yml --ref <branch>`): that builds and
+pushes the image only, as `:<branch>` and `:sha-<short>` — the way to try a change to the
+workflow or the `Dockerfile` on both architectures before it is merged.
+
 After the tag, the deploys, in this order:
 
 4. **The examples stack, any time after the merge.** It builds `@vol-a/server`, `@vol-a/cli` and
