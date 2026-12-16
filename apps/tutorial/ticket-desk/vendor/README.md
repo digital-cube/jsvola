@@ -6,13 +6,13 @@ are the Docker images in `docker-compose.yaml`.
 
 | tarball | built from |
 |---|---|
-| `vol-a-core`, `vol-a-client`, `vol-a-react` 1.4.0 | digital-cube/jsvola, branch `jsvola` on `@jsudc/*` 0.18.0 (TCKMM55YND) |
+| `vol-a-core`, `vol-a-client`, `vol-a-react` 1.4.0 | digital-cube/jsvola, branch `jsvola` on `@jsudc/*` 0.19.0 (TCKDRTNJFD) |
 | `memento-core`, `memento-react` 1.0.0 | digital-cube/jsmemento at `748054c` |
 
 Each one is `pnpm --filter <package>... build && pnpm pack` in that repository.
 
 The `@vol-a/*` 1.3.0 on npm asks for `@jsudc/*` 0.16 (`@vol-a/client` pins `@jsudc/core`
-0.16.0); these tarballs are 1.4.0, the first release on `@jsudc/*` 0.18.0, which this program
+0.16.0); these tarballs are 1.4.0, the first release on `@jsudc/*` 0.19.0, which this program
 uses. Swap them for npm once 1.4.0 is published.
 
 The day the packages are on npm: delete this folder and the `overrides` in

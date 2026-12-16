@@ -7,53 +7,90 @@ Docker image share one version.
 
 ## [Unreleased]
 
-## [1.4.0] - 2026-12-15
+## [1.4.0] - 2026-12-16
 
-**On `@jsudc/*` 0.18.** Since 1.3.0: `@vol-a/server`, `@vol-a/client` and `@vol-a/react` are
-built on `@jsudc/core`, `@jsudc/react` and `@jsudc/server` 0.18.0 (were 0.16.0);
-`@vol-a/react`'s `@jsudc/*` peer ranges are `^0.18.0` and **no longer accept `@jsudc` 0.16**.
+**On `@jsudc/*` 0.19.** Since 1.3.0: `@vol-a/server`, `@vol-a/client` and `@vol-a/react` are
+built on `@jsudc/core`, `@jsudc/react` and `@jsudc/server` 0.19.0 (were 0.16.0);
+`@vol-a/react`'s `@jsudc/*` peer ranges are `^0.19.0` and **no longer accept `@jsudc` 0.16**.
 No code of vola had to change: 0.17 and 0.18 add to `@jsudc`'s planner and kanban, which vola
-does not draw. Nothing changes on the wire, in the CLI, in configuration or in the database: no
-migration. An application that embeds `@vol-a/react` moves its own `@jsudc/core` and
-`@jsudc/react` to `^0.18.0` in the same step (or stays on `@vol-a/react` 1.3.0); every other
-consumer upgrades as usual.
+does not draw, and 0.19 adds view options and host props to the data view, none of which the
+`files` view or the file browser sets. Nothing changes on the wire, in the CLI, in configuration
+or in the database: no migration. An application that embeds `@vol-a/react` moves its own
+`@jsudc/core` and `@jsudc/react` to `^0.19.0` in the same step (or stays on `@vol-a/react`
+1.3.0); every other consumer upgrades as usual.
 
 ### Changed
 
-- **`@jsudc/*` 0.18** (`@jsudc/core`, `@jsudc/react` and `@jsudc/server` 0.18.0, were 0.16.0)
+- **`@jsudc/*` 0.19** (`@jsudc/core`, `@jsudc/react` and `@jsudc/server` 0.19.0, were 0.16.0)
   in `@vol-a/server`, `@vol-a/client`, `@vol-a/react`, the examples site and the website.
   Nothing changes on the wire: the `files` collection's rows, filters, cursors and
-  `GET /vola/udc/subscribe` are as before. What the two releases bring is in the planner (0.17:
+  `GET /vola/udc/subscribe` are as before. What the three releases bring is in the planner (0.17:
   the Day over a range of days, `hideEmptyRows`, `renderCardActions`, `unplaced.side`,
-  `focusRange`) and in the kanban (0.18: columns that fold on the plain board, the column menu's
-  Move left / Move right / Collapse, `bucketActions`, `data-landed`, `data-part` hooks). For
-  vola that means:
-  - no new built-in action (`@jsudc/core`'s action set is 0.16's), so no new permission behind
-    vola's auth: `mutate`, `mutate_many` and the other writes ask for `files:write` as before;
-  - `@jsudc/server` 0.18 is 0.16's code (only its `@jsudc/core` peer range moved): its startup
+  `focusRange`), in the kanban (0.18: columns that fold on the plain board, the column menu's
+  Move left / Move right / Collapse, `bucketActions`, `data-landed`, `data-part` hooks; 0.19:
+  `pendingMove`, a `canDrop` that answers `"warn"`) and in the data view and its table (0.19:
+  the view keys `column_visibility`, `column_resize.layout`, `sort_cycle` and
+  `search.debounce_ms`, a column's `hideable`, `hidden_by_default`, `max_width` and
+  `row_height`, and the `UdcDataView` props `onCount`, `toolbarAfterSearch`, `emptyState` and
+  `filtered`). For vola that means:
+  - no new built-in action (`@jsudc/core`'s action set is 0.16's; what 0.19 adds to the core is
+    view configuration, every key optional and absent from a parsed view that does not set it),
+    so no new permission behind vola's auth: `mutate`, `mutate_many` and the other writes ask
+    for `files:write` as before;
+  - `@jsudc/server` 0.19 is 0.16's code (only its `@jsudc/core` peer range moved): its startup
     check still refuses a `lookup` without a target collection, so `@vol-a/server` keeps running
     it itself without the `lookups.yaml` vocabulary lookups (`udc/links.ts`).
 
-  `@vol-a/react`'s file browser, which draws `@jsudc/react`'s data view as a table, looks and
-  behaves as on 1.3.0: the table, the filter builder and the UI kit of `@jsudc/react` 0.18 are
-  0.16's, and the new `kanban_options` / `planner_options` keys are read only by a view that has
-  those blocks (the `files` view has neither).
+  `@vol-a/react`'s file browser, which draws `@jsudc/react`'s data view with its own table
+  (`VolaFilesTable`), looks and behaves as on 1.3.0. What it takes from `@jsudc/react` is the
+  data view's toolbar, the filter builder, the UI kit and the `EmptyState` panel: the filter
+  builder is 0.16's, and the `files` view sets none of the new keys, so no "Columns" button, no
+  content-sized columns and the same header-click sort (ascending, descending, unsorted). The
+  one difference in the DOM: the toolbar and its groups carry `data-part` (`toolbar`,
+  `toolbar-start`, `toolbar-search`, `toolbar-filters`, `toolbar-info`, `toolbar-end`), which
+  `@jsudc/react` documents as stable selectors for a host's CSS. The visible change of 0.19,
+  the empty state of `@jsudc/react`'s own table drawn as a row inside the table under its
+  header (it was a block under the table), does not reach the file browser, whose table is
+  vola's: "No files" stays where it was.
 
-  `@jsudc/server` 0.18 still has no transport for `capabilities.subscribe` (its sources answer
+  `@jsudc/server` 0.19 still has no transport for `capabilities.subscribe` (its sources answer
   `subscribe: false`), and its SSE change feed (`GET /udc/changes`, ids without rows) is as in
   0.16; vola does not use it: vola's own subscribe stays
   ([docs/REALTIME.md](docs/REALTIME.md)).
-- **`@vol-a/react`'s `@jsudc/core` and `@jsudc/react` peer ranges are `^0.18.0`** (were
-  `^0.16.0`; `@jsudc` 0.16 is **no longer accepted**, and no `@vol-a/react` release takes 0.17):
-  `@jsudc/react` 0.18 asks for `@jsudc/core` `^0.18.0`, so the two move together. An application
-  embedding `@vol-a/react` upgrades `@jsudc/core` and `@jsudc/react` to `^0.18.0` together with
-  `@vol-a/react` 1.4.0 (`pnpm add @vol-a/react@^1.4.0 @jsudc/core@^0.18.0 @jsudc/react@^0.18.0`);
-  one that cannot move yet stays on `@vol-a/react` 1.3.0. Apart from that range the peers of
-  `@jsudc/react` 0.18 are 0.16's: nothing new to install.
-- The tutorial program (`apps/tutorial/ticket-desk`) is on `@jsudc/*` `^0.18.0`, with `@vol-a/*`
-  1.4.0 tarballs built on 0.18. Its board is the one kanban in this repository, and 0.18 shows
+- **`@vol-a/react`'s `@jsudc/core` and `@jsudc/react` peer ranges are `^0.19.0`** (were
+  `^0.16.0`; `@jsudc` 0.16 is **no longer accepted**, and no `@vol-a/react` release takes 0.17
+  or 0.18): `@jsudc/react` 0.19 asks for `@jsudc/core` `^0.19.0`, so the two move together. An
+  application embedding `@vol-a/react` upgrades `@jsudc/core` and `@jsudc/react` to `^0.19.0`
+  together with `@vol-a/react` 1.4.0
+  (`pnpm add @vol-a/react@^1.4.0 @jsudc/core@^0.19.0 @jsudc/react@^0.19.0`); one that cannot
+  move yet stays on `@vol-a/react` 1.3.0. Apart from that range the peers of `@jsudc/react` 0.19
+  are 0.16's: nothing new to install.
+- **What `@jsudc` 0.17, 0.18 and 0.19 bring to an application that embeds `@vol-a/react`.**
+  Nothing in vola's own components; the three releases show in the application's own
+  `<UdcDataView>`s, which move to 0.19 with the peer range:
+  - additions, each off until the view or the host asks for it: the planner's and the kanban's
+    options named above; a "Table columns" menu to hide and show columns
+    (`column_visibility`), columns sized by their content until the first drag
+    (`column_resize.layout: auto`), a header click that never returns to unsorted
+    (`sort_cycle: toggle`), a column's `max_width` and `row_height`; `onCount`,
+    `toolbarAfterSearch`, `searchDebounceMs`, an `emptyState` the host draws, a cell's own
+    trigger (`data-row-activate="false"`); `HoverCard` and `Command` in `@jsudc/react/ui`;
+  - **one visible change without any new option (0.19):** a table drawn by `@jsudc/react`'s
+    table renderer shows its empty state as a row inside the table, under the header row, where
+    it was a block under the table. A view under `VolaProvider`'s default renderers is drawn by
+    vola's table and is not affected; an application that passes `@jsudc/react`'s own table to
+    `VolaProvider` (`renderers`) or draws views outside it sees it;
+  - the search box's accessible name is `TBL_<COLLECTION>.SEARCH_LABEL` when the application's
+    messages have that term, else `APP.SEARCH` as before (vola's messages do not add one for
+    `files`);
+  - the headless view model returns the renderer's count callback as `onRendererCount`
+    (`onCount` stays as a deprecated alias), and the kit's `Popover` wraps Radix's
+    `Popover.Root` with the same props.
+- The tutorial program (`apps/tutorial/ticket-desk`) is on `@jsudc/*` `^0.19.0`, with `@vol-a/*`
+  1.4.0 tarballs built on 0.19. Its board is the one kanban in this repository, and 0.18 shows
   there: Delete in a column's menu is always labelled "Delete bucket" and is disabled for a
   column that holds cards, with the reason as its tooltip (0.16 wrote the reason as the label).
+  0.19 changes nothing on that board: it sets neither `pendingMove` nor a `canDrop` that warns.
 
 ## [1.3.0] - 2026-12-12
 

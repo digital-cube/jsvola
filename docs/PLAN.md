@@ -58,7 +58,7 @@ standalone. Greške su `{error: {code, message}}`; kodovi su snake_case i stabil
   - `GET /vola/stats/tenant|storage`, `GET /vola/stats/instance/:type/:id`, `GET /vola/instance-types`, `GET /vola/lookups`
   - `POST /vola/admin/transfer`
   - `/vola/keyrings…` (faza 6.2)
-  - `/vola/udc/*` (`@jsudc/server` plugin) i `GET /vola/udc/subscribe` (WS subscribe; `@jsudc/server` 0.18 (kao ni 0.2 i 0.3) nema transport za `capabilities.subscribe`, pa je transport vola-in, `docs/REALTIME.md`)
+  - `/vola/udc/*` (`@jsudc/server` plugin) i `GET /vola/udc/subscribe` (WS subscribe; `@jsudc/server` 0.19 (kao ni 0.2 i 0.3) nema transport za `capabilities.subscribe`, pa je transport vola-in, `docs/REALTIME.md`)
 - **Tabele** imaju prefiks `vola_`. Drizzle migracije su u gitu (`packages/server/drizzle`).
 
 ## Faze i tiketi
@@ -95,7 +95,7 @@ Redom, jedan runner, na jsvola worktree-u. Brojevi su `<faza>.<deo>`; svaki tike
 | 11.6 | TCKK65FFMJ | Release `v1.1.1`, prvo izdanje na npm: `@jsudc/*` 0.3, `pnpm test:full`, footer sa izdanjem i build-om, produkcija `vol-a.com` i `examples.vol-a.com`; merge `jsvola` → `main`, tag, slika `ghcr.io/digital-cube/jsvola:1.1.1`, GitHub release i šest `@vol-a/*` paketa na npm (`NPM_TOKEN` iz TCK2J3WUWW); oba sajta ponovo deployovana sa `main` |
 | 12.1 | TCKXRCP96M | Token pristupa vezan za REDOVE fajlova (ne za sadržaj): opseg `access:grant`, `POST`/`DELETE /access-tokens`, tabela `vola_access_token` (oba dijalekta), token čita samo `GET|HEAD …/:fileId` i `…/thumb/:size`; `VOLA_FILE_DOWNLOADED` uz `VOLA_AUDIT_DOWNLOADS`; `@vol-a/client` na tokenu (`accessToken`, `getAccessToken`, `accessTokens.create/revoke`); testovi koji zaključavaju adresiranje po sadržaju; verzija `1.2.0` (bez objavljivanja) |
 | 13.1 | TCKJMTFEJ6, TCKTNRHKNY, TCKTJDUJDR | Izdanje `1.3.0` (tag `v1.3.0` na `6aad4a9`, 2026-12-12; šest `@vol-a/*` paketa na npm): `@jsudc/*` 0.16.0 (bili 0.3.x), peer opseg `@vol-a/react` `^0.16.0` (0.2 i 0.3 se više ne prihvataju), `mutate_many` traži `files:write`, Node 26 LTS za build, CI i sliku (`engines.node` ostaje `>=24`; testovi na Node 24 i 26) |
-| 13.2 | TCKMM55YND | Izdanje `1.4.0`, priprema na grani `jsvola`: `@jsudc/*` 0.18.0 (bili 0.16.0), peer opseg `@vol-a/react` `^0.18.0` (0.16 se više ne prihvata), verzija `1.4.0` u svim paketima, CHANGELOG, tutorijal na 0.18 sa `@vol-a/*` 1.4.0 tarball-ima; bez izmene koda vola (0.17 i 0.18 diraju samo planner i kanban). Merge u `main`, tag, npm i deploy idu posle pregleda |
+| 13.2 | TCKMM55YND, TCKDRTNJFD | Izdanje `1.4.0`, priprema na grani `jsvola`: `@jsudc/*` 0.19.0 (bili 0.16.0; prvo pripremljeno na 0.18.0, pa pre objave podignuto na 0.19.0), peer opseg `@vol-a/react` `^0.19.0` (0.16 se više ne prihvata), verzija `1.4.0` u svim paketima, CHANGELOG, tutorijal na 0.19 sa `@vol-a/*` 1.4.0 tarball-ima; bez izmene koda vola (0.17 i 0.18 diraju samo planner i kanban, 0.19 dodaje opcije view-a i data view-a koje `files` ne koristi). Merge u `main`, tag, npm i deploy idu posle pregleda |
 
 NON-AI: TCK3X3K3UM (deploy ključ `github_jsvola`), TCK9D5KENM (stage hostname, DNS i `.env` za examples), TCK2J3WUWW (npm organizacija `vol-a` sa scope-om `@vol-a`, jer je `vola` zauzet; `NPM_TOKEN`; tag `v1.0.0`).
 
