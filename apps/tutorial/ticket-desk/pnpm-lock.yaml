@@ -5,9 +5,9 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@vol-a/core': file:vendor/vol-a-core-1.4.0.tgz
-  '@vol-a/client': file:vendor/vol-a-client-1.4.0.tgz
-  '@vol-a/react': file:vendor/vol-a-react-1.4.0.tgz
+  '@vol-a/core': file:vendor/vol-a-core-1.5.0.tgz
+  '@vol-a/client': file:vendor/vol-a-client-1.5.0.tgz
+  '@vol-a/react': file:vendor/vol-a-react-1.5.0.tgz
   '@memento/core': file:vendor/memento-core-1.0.0.tgz
   '@memento/react': file:vendor/memento-react-1.0.0.tgz
 
@@ -31,14 +31,14 @@ importers:
         specifier: ^10.1.8
         version: 10.1.8
       '@jsudc/core':
-        specifier: ^0.19.0
-        version: 0.19.0
+        specifier: ^0.21.0
+        version: 0.21.0
       '@jsudc/react':
-        specifier: ^0.19.0
-        version: 0.19.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@dnd-kit/sortable@10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(@dnd-kit/utilities@3.2.2(react@19.3.1))(@jsudc/core@0.19.0)(@tanstack/react-query@5.105.1(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-table@8.21.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.66.0(@types/react@19.3.0)(react@19.3.1))(radix-ui@1.8.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-router@7.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        specifier: ^0.21.0
+        version: 0.21.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@dnd-kit/sortable@10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(@dnd-kit/utilities@3.2.2(react@19.3.1))(@jsudc/core@0.21.0)(@tanstack/react-query@5.105.1(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-table@8.21.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.66.0(@types/react@19.3.0)(react@19.3.1))(radix-ui@1.8.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-router@7.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@jsudc/server':
-        specifier: ^0.19.0
-        version: 0.19.0(@jsudc/core@0.19.0)(drizzle-orm@0.45.4(@types/pg@8.23.1)(pg@8.23.1))(fastify@5.12.8)(pg@8.23.1)(zod@4.6.7)
+        specifier: ^0.21.0
+        version: 0.21.0(@jsudc/core@0.21.0)(drizzle-orm@0.45.4(@types/pg@8.23.1)(pg@8.23.1))(fastify@5.12.8)(pg@8.23.1)(zod@4.6.7)
       '@memento/react':
         specifier: file:vendor/memento-react-1.0.0.tgz
         version: file:vendor/memento-react-1.0.0.tgz(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -49,11 +49,11 @@ importers:
         specifier: ^8.21.3
         version: 8.21.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@vol-a/client':
-        specifier: file:vendor/vol-a-client-1.4.0.tgz
-        version: file:vendor/vol-a-client-1.4.0.tgz
+        specifier: file:vendor/vol-a-client-1.5.0.tgz
+        version: file:vendor/vol-a-client-1.5.0.tgz
       '@vol-a/react':
-        specifier: file:vendor/vol-a-react-1.4.0.tgz
-        version: file:vendor/vol-a-react-1.4.0.tgz(@jsudc/core@0.19.0)(@jsudc/react@0.19.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@dnd-kit/sortable@10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(@dnd-kit/utilities@3.2.2(react@19.3.1))(@jsudc/core@0.19.0)(@tanstack/react-query@5.105.1(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-table@8.21.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.66.0(@types/react@19.3.0)(react@19.3.1))(radix-ui@1.8.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-router@7.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.105.1(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: file:vendor/vol-a-react-1.5.0.tgz
+        version: file:vendor/vol-a-react-1.5.0.tgz(@jsudc/core@0.21.0)(@jsudc/react@0.21.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@dnd-kit/sortable@10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(@dnd-kit/utilities@3.2.2(react@19.3.1))(@jsudc/core@0.21.0)(@tanstack/react-query@5.105.1(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-table@8.21.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.66.0(@types/react@19.3.0)(react@19.3.1))(radix-ui@1.8.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-router@7.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.105.1(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       drizzle-orm:
         specifier: ^0.45.4
         version: 0.45.4(@types/pg@8.23.1)(pg@8.23.1)
@@ -264,18 +264,18 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@jsudc/core@0.19.0':
-    resolution: {integrity: sha512-TePItdhwYOLnUfuoNxuaBq/jupt36riE3FjGN2L83naitOLhXHYkJgWCZdAqHDCOrR6Qino4LVg3zsuQoRwC3w==}
+  '@jsudc/core@0.21.0':
+    resolution: {integrity: sha512-rUfpbkYeuxu0pdSRDQPlbZo2WpUN0p5MevdZJeznBX810l8DejUiHlyTWNnfUvdnoXaaFTkAnEEYE5IwM+x7/g==}
     engines: {node: '>=24'}
 
-  '@jsudc/react@0.19.0':
-    resolution: {integrity: sha512-sAN+8t36uTBPpOOsxkEFRuHbr3EE+26YcWhNh0RAjryJx/SavJgCWZjOk9S8v0eKECpo5H3DnrMFAh69HwbAOQ==}
+  '@jsudc/react@0.21.0':
+    resolution: {integrity: sha512-TqXWWdnz8ug4QFrLiTv5QVgfvY53aX6pz+4fFtIqFFHDbvzXCot4N7gRofqtG/sZ/hnKa7az1leS8GYjEGM5zw==}
     engines: {node: '>=24'}
     peerDependencies:
       '@dnd-kit/core': ^6.3.1
       '@dnd-kit/sortable': ^10.0.0
       '@dnd-kit/utilities': ^3.2.2
-      '@jsudc/core': ^0.19.0
+      '@jsudc/core': ^0.21.0
       '@tanstack/react-query': ^5.104.4
       '@tanstack/react-table': ^8.21.3
       leaflet: ^1.9.4
@@ -307,13 +307,13 @@ packages:
       recharts:
         optional: true
 
-  '@jsudc/server@0.19.0':
-    resolution: {integrity: sha512-ecOYWQb+CCVvdiNNsrLIVYW6PK9gqQGr3ezfDQVPpY8ULp34knva0pNvRfhAHYTpNAj1Cba0H5RKClQlzFyjYA==}
+  '@jsudc/server@0.21.0':
+    resolution: {integrity: sha512-0ksskvdIdGvfp6XYteKvYU5qgzE0lythyf6L/G2IKE0VKITVkDuAeOF6azpiduiRdn6GZ8JLqQhpIBhBq/CFmQ==}
     engines: {node: '>=24'}
     peerDependencies:
       '@fastify/swagger': ^9.9.2
       '@fastify/swagger-ui': ^6.1.2
-      '@jsudc/core': ^0.19.0
+      '@jsudc/core': ^0.21.0
       better-sqlite3: '>=11.0.0'
       drizzle-orm: ^0.45.4
       fastify: ^5.12.7
@@ -1218,23 +1218,23 @@ packages:
   '@vitest/spy@5.0.5':
     resolution: {integrity: sha512-lwJRExuH417257Q5wv9QYugN9IMJkoxcrKrYxGPQkBzl7wlNpTUxD/5yNX4ESKVUIShKPgkGchYPFMWOOk0wzw==}
 
-  '@vol-a/client@file:vendor/vol-a-client-1.4.0.tgz':
-    resolution: {integrity: sha512-mdC+rnHKG7DtFGVmsnKurxnkTc9+OyU24NNp5B9t41oTRz4ljCkHkZQiQyIAJUnrWzgktnn2QGx2CGkq7e/NaA==, tarball: file:vendor/vol-a-client-1.4.0.tgz}
-    version: 1.4.0
+  '@vol-a/client@file:vendor/vol-a-client-1.5.0.tgz':
+    resolution: {integrity: sha512-SSykJbReJccm774yPDBxRqeITA3U5UW74YHylbKz8otQGEZhTndfNQ+Lhaa/UAmOko9kEwumWWTmwr6Li70dFQ==, tarball: file:vendor/vol-a-client-1.5.0.tgz}
+    version: 1.5.0
     engines: {node: '>=24'}
 
-  '@vol-a/core@file:vendor/vol-a-core-1.4.0.tgz':
-    resolution: {integrity: sha512-AH//MumOkDj5fU05T3H5olfcx01jfWmEdHCqORYSkLgnczWsBZG0NTKen/DMSdvTrJPRK/JIyxlSMKCIBPDE2g==, tarball: file:vendor/vol-a-core-1.4.0.tgz}
-    version: 1.4.0
+  '@vol-a/core@file:vendor/vol-a-core-1.5.0.tgz':
+    resolution: {integrity: sha512-CLMHbjeBjTCMsPmlVh02bxVOWzyXBCwfyLQp/diemdNB8Bkf5BFq9rFH9GJzyS8zJdMiVO5DIoZdMU8gzUgwHA==, tarball: file:vendor/vol-a-core-1.5.0.tgz}
+    version: 1.5.0
     engines: {node: '>=24'}
 
-  '@vol-a/react@file:vendor/vol-a-react-1.4.0.tgz':
-    resolution: {integrity: sha512-O6ZEYnfEvpBgUIK6vQubZJuBQDvT2zS0pOQ6amCQPggQehuq5N2fkIjtVvDqgAAmWW4iDJouOY0CAPJX+f3x3w==, tarball: file:vendor/vol-a-react-1.4.0.tgz}
-    version: 1.4.0
+  '@vol-a/react@file:vendor/vol-a-react-1.5.0.tgz':
+    resolution: {integrity: sha512-e59Y//1pnjJDHKRtiS61uQl1z0q1aZvY75FStSMZMYeNT2WuBMYxOss00OMdqywr5Z248VmZBNdIOOKxivLrpw==, tarball: file:vendor/vol-a-react-1.5.0.tgz}
+    version: 1.5.0
     engines: {node: '>=24'}
     peerDependencies:
-      '@jsudc/core': ^0.19.0
-      '@jsudc/react': ^0.19.0
+      '@jsudc/core': ^0.21.0
+      '@jsudc/react': ^0.21.0
       '@tanstack/react-query': ^5.104.4
       react: '>=19'
       react-dom: '>=19'
@@ -2177,13 +2177,13 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@jsudc/core@0.19.0':
+  '@jsudc/core@0.21.0':
     dependencies:
       zod: 4.6.7
 
-  '@jsudc/react@0.19.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@dnd-kit/sortable@10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(@dnd-kit/utilities@3.2.2(react@19.3.1))(@jsudc/core@0.19.0)(@tanstack/react-query@5.105.1(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-table@8.21.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.66.0(@types/react@19.3.0)(react@19.3.1))(radix-ui@1.8.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-router@7.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+  '@jsudc/react@0.21.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@dnd-kit/sortable@10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(@dnd-kit/utilities@3.2.2(react@19.3.1))(@jsudc/core@0.21.0)(@tanstack/react-query@5.105.1(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-table@8.21.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.66.0(@types/react@19.3.0)(react@19.3.1))(radix-ui@1.8.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-router@7.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@jsudc/core': 0.19.0
+      '@jsudc/core': 0.21.0
       '@tanstack/react-query': 5.105.1(@types/react@19.3.0)(react@19.3.1)
       clsx: 2.1.1
       marked: 18.1.2
@@ -2199,9 +2199,9 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
       react-router: 7.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
 
-  '@jsudc/server@0.19.0(@jsudc/core@0.19.0)(drizzle-orm@0.45.4(@types/pg@8.23.1)(pg@8.23.1))(fastify@5.12.8)(pg@8.23.1)(zod@4.6.7)':
+  '@jsudc/server@0.21.0(@jsudc/core@0.21.0)(drizzle-orm@0.45.4(@types/pg@8.23.1)(pg@8.23.1))(fastify@5.12.8)(pg@8.23.1)(zod@4.6.7)':
     dependencies:
-      '@jsudc/core': 0.19.0
+      '@jsudc/core': 0.21.0
       drizzle-orm: 0.45.4(@types/pg@8.23.1)(pg@8.23.1)
       fastify: 5.12.8
       yaml: 2.9.1
@@ -3084,22 +3084,22 @@ snapshots:
 
   '@vitest/spy@5.0.5': {}
 
-  '@vol-a/client@file:vendor/vol-a-client-1.4.0.tgz':
+  '@vol-a/client@file:vendor/vol-a-client-1.5.0.tgz':
     dependencies:
-      '@jsudc/core': 0.19.0
-      '@vol-a/core': file:vendor/vol-a-core-1.4.0.tgz
+      '@jsudc/core': 0.21.0
+      '@vol-a/core': file:vendor/vol-a-core-1.5.0.tgz
 
-  '@vol-a/core@file:vendor/vol-a-core-1.4.0.tgz':
+  '@vol-a/core@file:vendor/vol-a-core-1.5.0.tgz':
     dependencies:
       zod: 4.6.7
 
-  '@vol-a/react@file:vendor/vol-a-react-1.4.0.tgz(@jsudc/core@0.19.0)(@jsudc/react@0.19.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@dnd-kit/sortable@10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(@dnd-kit/utilities@3.2.2(react@19.3.1))(@jsudc/core@0.19.0)(@tanstack/react-query@5.105.1(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-table@8.21.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.66.0(@types/react@19.3.0)(react@19.3.1))(radix-ui@1.8.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-router@7.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.105.1(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@vol-a/react@file:vendor/vol-a-react-1.5.0.tgz(@jsudc/core@0.21.0)(@jsudc/react@0.21.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@dnd-kit/sortable@10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(@dnd-kit/utilities@3.2.2(react@19.3.1))(@jsudc/core@0.21.0)(@tanstack/react-query@5.105.1(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-table@8.21.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.66.0(@types/react@19.3.0)(react@19.3.1))(radix-ui@1.8.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-router@7.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.105.1(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@jsudc/core': 0.19.0
-      '@jsudc/react': 0.19.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@dnd-kit/sortable@10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(@dnd-kit/utilities@3.2.2(react@19.3.1))(@jsudc/core@0.19.0)(@tanstack/react-query@5.105.1(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-table@8.21.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.66.0(@types/react@19.3.0)(react@19.3.1))(radix-ui@1.8.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-router@7.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      '@jsudc/core': 0.21.0
+      '@jsudc/react': 0.21.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@dnd-kit/sortable@10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(@dnd-kit/utilities@3.2.2(react@19.3.1))(@jsudc/core@0.21.0)(@tanstack/react-query@5.105.1(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-table@8.21.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.66.0(@types/react@19.3.0)(react@19.3.1))(radix-ui@1.8.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-router@7.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@tanstack/react-query': 5.105.1(@types/react@19.3.0)(react@19.3.1)
-      '@vol-a/client': file:vendor/vol-a-client-1.4.0.tgz
-      '@vol-a/core': file:vendor/vol-a-core-1.4.0.tgz
+      '@vol-a/client': file:vendor/vol-a-client-1.5.0.tgz
+      '@vol-a/core': file:vendor/vol-a-core-1.5.0.tgz
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 

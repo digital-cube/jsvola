@@ -33,11 +33,11 @@ importers:
   apps/examples:
     dependencies:
       '@jsudc/core':
-        specifier: 0.19.0
-        version: 0.19.0
+        specifier: 0.21.0
+        version: 0.21.0
       '@jsudc/react':
-        specifier: 0.19.0
-        version: 0.19.0(@jsudc/core@0.19.0)(@tanstack/react-query@5.104.4(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-table@8.21.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.66.0(@types/react@19.3.0)(react@19.3.1))(radix-ui@1.8.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-router@7.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        specifier: 0.21.0
+        version: 0.21.0(@jsudc/core@0.21.0)(@tanstack/react-query@5.104.4(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-table@8.21.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.66.0(@types/react@19.3.0)(react@19.3.1))(radix-ui@1.8.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-router@7.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@tanstack/react-query':
         specifier: 5.104.4
         version: 5.104.4(@types/react@19.3.0)(react@19.3.1)
@@ -122,11 +122,11 @@ importers:
         specifier: ^0.9.12
         version: 0.9.12(@emnapi/runtime@1.11.3)(prettier@3.9.10)(typescript@5.9.3)
       '@jsudc/core':
-        specifier: 0.19.0
-        version: 0.19.0
+        specifier: 0.21.0
+        version: 0.21.0
       '@jsudc/react':
-        specifier: 0.19.0
-        version: 0.19.0(@jsudc/core@0.19.0)(@tanstack/react-query@5.104.4(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-table@8.21.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.66.0(@types/react@19.3.0)(react@19.3.1))(radix-ui@1.8.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-router@7.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        specifier: 0.21.0
+        version: 0.21.0(@jsudc/core@0.21.0)(@tanstack/react-query@5.104.4(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-table@8.21.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.66.0(@types/react@19.3.0)(react@19.3.1))(radix-ui@1.8.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-router@7.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@tanstack/react-query':
         specifier: 5.104.4
         version: 5.104.4(@types/react@19.3.0)(react@19.3.1)
@@ -195,8 +195,8 @@ importers:
   packages/client:
     dependencies:
       '@jsudc/core':
-        specifier: 0.19.0
-        version: 0.19.0
+        specifier: 0.21.0
+        version: 0.21.0
       '@vol-a/core':
         specifier: workspace:*
         version: link:../core
@@ -254,11 +254,11 @@ importers:
         version: link:../core
     devDependencies:
       '@jsudc/core':
-        specifier: 0.19.0
-        version: 0.19.0
+        specifier: 0.21.0
+        version: 0.21.0
       '@jsudc/react':
-        specifier: 0.19.0
-        version: 0.19.0(@jsudc/core@0.19.0)(@tanstack/react-query@5.104.4(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-table@8.21.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.66.0(@types/react@19.3.0)(react@19.3.1))(radix-ui@1.8.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-router@7.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        specifier: 0.21.0
+        version: 0.21.0(@jsudc/core@0.21.0)(@tanstack/react-query@5.104.4(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-table@8.21.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.66.0(@types/react@19.3.0)(react@19.3.1))(radix-ui@1.8.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-router@7.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@tanstack/react-query':
         specifier: 5.104.4
         version: 5.104.4(@types/react@19.3.0)(react@19.3.1)
@@ -311,11 +311,11 @@ importers:
         specifier: ^11.3.5
         version: 11.3.5
       '@jsudc/core':
-        specifier: 0.19.0
-        version: 0.19.0
+        specifier: 0.21.0
+        version: 0.21.0
       '@jsudc/server':
-        specifier: 0.19.0
-        version: 0.19.0(@jsudc/core@0.19.0)(drizzle-orm@0.45.4(@types/pg@8.23.1)(pg@8.23.1))(fastify@5.12.7)(pg@8.23.1)(zod@4.6.7)
+        specifier: 0.21.0
+        version: 0.21.0(@jsudc/core@0.21.0)(drizzle-orm@0.45.4(@types/pg@8.23.1)(pg@8.23.1))(fastify@5.12.7)(pg@8.23.1)(zod@4.6.7)
       '@vol-a/core':
         specifier: workspace:*
         version: link:../core
@@ -1471,18 +1471,18 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@jsudc/core@0.19.0':
-    resolution: {integrity: sha512-TePItdhwYOLnUfuoNxuaBq/jupt36riE3FjGN2L83naitOLhXHYkJgWCZdAqHDCOrR6Qino4LVg3zsuQoRwC3w==}
+  '@jsudc/core@0.21.0':
+    resolution: {integrity: sha512-rUfpbkYeuxu0pdSRDQPlbZo2WpUN0p5MevdZJeznBX810l8DejUiHlyTWNnfUvdnoXaaFTkAnEEYE5IwM+x7/g==}
     engines: {node: '>=24'}
 
-  '@jsudc/react@0.19.0':
-    resolution: {integrity: sha512-sAN+8t36uTBPpOOsxkEFRuHbr3EE+26YcWhNh0RAjryJx/SavJgCWZjOk9S8v0eKECpo5H3DnrMFAh69HwbAOQ==}
+  '@jsudc/react@0.21.0':
+    resolution: {integrity: sha512-TqXWWdnz8ug4QFrLiTv5QVgfvY53aX6pz+4fFtIqFFHDbvzXCot4N7gRofqtG/sZ/hnKa7az1leS8GYjEGM5zw==}
     engines: {node: '>=24'}
     peerDependencies:
       '@dnd-kit/core': ^6.3.1
       '@dnd-kit/sortable': ^10.0.0
       '@dnd-kit/utilities': ^3.2.2
-      '@jsudc/core': ^0.19.0
+      '@jsudc/core': ^0.21.0
       '@tanstack/react-query': ^5.104.4
       '@tanstack/react-table': ^8.21.3
       leaflet: ^1.9.4
@@ -1514,13 +1514,13 @@ packages:
       recharts:
         optional: true
 
-  '@jsudc/server@0.19.0':
-    resolution: {integrity: sha512-ecOYWQb+CCVvdiNNsrLIVYW6PK9gqQGr3ezfDQVPpY8ULp34knva0pNvRfhAHYTpNAj1Cba0H5RKClQlzFyjYA==}
+  '@jsudc/server@0.21.0':
+    resolution: {integrity: sha512-0ksskvdIdGvfp6XYteKvYU5qgzE0lythyf6L/G2IKE0VKITVkDuAeOF6azpiduiRdn6GZ8JLqQhpIBhBq/CFmQ==}
     engines: {node: '>=24'}
     peerDependencies:
       '@fastify/swagger': ^9.9.2
       '@fastify/swagger-ui': ^6.1.2
-      '@jsudc/core': ^0.19.0
+      '@jsudc/core': ^0.21.0
       better-sqlite3: '>=11.0.0'
       drizzle-orm: ^0.45.4
       fastify: ^5.12.7
@@ -5685,13 +5685,13 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@jsudc/core@0.19.0':
+  '@jsudc/core@0.21.0':
     dependencies:
       zod: 4.6.7
 
-  '@jsudc/react@0.19.0(@jsudc/core@0.19.0)(@tanstack/react-query@5.104.4(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-table@8.21.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.66.0(@types/react@19.3.0)(react@19.3.1))(radix-ui@1.8.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-router@7.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+  '@jsudc/react@0.21.0(@jsudc/core@0.21.0)(@tanstack/react-query@5.104.4(@types/react@19.3.0)(react@19.3.1))(@tanstack/react-table@8.21.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.66.0(@types/react@19.3.0)(react@19.3.1))(radix-ui@1.8.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-router@7.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@jsudc/core': 0.19.0
+      '@jsudc/core': 0.21.0
       '@tanstack/react-query': 5.104.4(@types/react@19.3.0)(react@19.3.1)
       clsx: 2.1.1
       marked: 18.1.2
@@ -5704,9 +5704,9 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
       react-router: 7.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
 
-  '@jsudc/server@0.19.0(@jsudc/core@0.19.0)(drizzle-orm@0.45.4(@types/pg@8.23.1)(pg@8.23.1))(fastify@5.12.7)(pg@8.23.1)(zod@4.6.7)':
+  '@jsudc/server@0.21.0(@jsudc/core@0.21.0)(drizzle-orm@0.45.4(@types/pg@8.23.1)(pg@8.23.1))(fastify@5.12.7)(pg@8.23.1)(zod@4.6.7)':
     dependencies:
-      '@jsudc/core': 0.19.0
+      '@jsudc/core': 0.21.0
       drizzle-orm: 0.45.4(@types/pg@8.23.1)(pg@8.23.1)
       fastify: 5.12.7
       yaml: 2.9.1

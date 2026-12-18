@@ -732,7 +732,7 @@ caller. A value the vocabulary does not know is never rejected; it is recorded a
 
 The way to browse files is [UDC](https://github.com/digital-cube/jsudc) — the `@jsudc/server`
 protocol, mounted under `/udc` behind the API-key auth: `files:read` for `collections`,
-`describe`, `list`, `read` (and `files:write` for `mutate`, `reindex`, `tree.reparent` and the
+`describe`, `list`, `read`, `distinct` (and `files:write` for `mutate`, `reindex`, `tree.reparent` and the
 `schema.*` actions); an admin key with `X-Tenant-Slug`; a refusal is an in-protocol `forbidden`
 / `validation_error` envelope.
 
@@ -742,6 +742,7 @@ protocol, mounted under `/udc` behind the API-key auth: `files:read` for `collec
 | `POST /udc/describe` | `files:read` | `{collection}` → fields, filters, sorts, the view |
 | `POST /udc/list` | `files:read` | `{collection, filter, sort, page: {limit, cursor}}` → `{rows, next_cursor, total}` |
 | `POST /udc/read` | `files:read` | `{collection, id}` → one row |
+| `POST /udc/distinct` | `files:read` | `{collection, field, filter?, search?, limit?, counts?}` → `{values: [{value, count?}], has_null, null_count?, truncated}`: the values found in one field. `menu` answers it; `files` reports `capabilities.distinct: false` and refuses it with `unsupported_op` |
 | `POST /udc/<write action>` | `files:write` | `mutate`, `reindex`, `tree.reparent`, `schema.*` — the built-in collections are read-only and refuse them in-protocol; writes go through the REST routes |
 | `GET /udc/subscribe` | `files:read` | the WebSocket ([Real-time](#real-time-get-udcsubscribe)) |
 

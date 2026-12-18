@@ -759,3 +759,46 @@ describe("filter helpers", () => {
     expect(coerce("x", "bool", 0)).toBe(false);
   });
 });
+
+describe("UDC distinct (@jsudc 0.20)", () => {
+  it("is a read action behind files:read, like every other", async () => {
+    expect(scopeForAction("distinct")).toBe("files:read");
+    const request = { collection: "menu", field: "depth" };
+    expect(await err("distinct", request, null)).toEqual({
+      code: "forbidden",
+      message: "a valid API key is required",
+    });
+    const folders = await mintKey(handle, fx.tenant.id, "folders-distinct", "live", [
+      "folders:read",
+    ]);
+    expect(await err("distinct", request, folders.key)).toEqual({
+      code: "forbidden",
+      message: 'this API key lacks the scope "files:read"',
+    });
+  });
+
+  it("is not answered by files: no value of a tenant's files is counted outside list", async () => {
+    const d = await ok("describe", { collection: "files" });
+    expect(d.capabilities.distinct).toBe(false);
+    const refused = await err("distinct", { collection: "files", field: "kind", filter: byType() });
+    expect(refused.code).toBe("unsupported_op");
+  });
+
+  it("is answered by menu, over the rows its list serves", async () => {
+    const d = await ok("describe", { collection: "menu" });
+    expect(d.capabilities.distinct).toBe(true);
+    const page = await ok("list", { collection: "menu" });
+    const depths = await ok("distinct", { collection: "menu", field: "depth", counts: true });
+    expect(depths).toEqual({
+      values: [
+        { value: 0, count: page.rows.filter((r: Row) => r.depth === 0).length },
+        { value: 1, count: page.rows.filter((r: Row) => r.depth === 1).length },
+      ],
+      has_null: false,
+      null_count: 0,
+      truncated: false,
+    });
+    const unknown = await err("distinct", { collection: "menu", field: "nope" });
+    expect(unknown.code).toBe("validation_error");
+  });
+});

@@ -7,8 +7,102 @@ Docker image share one version.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-18
+
+**On `@jsudc/*` 0.21, and the first release for npm since 1.3.0.** `1.4.0` was tagged but
+never published to npm (its section below says why), so this release carries all of it, and an
+upgrade from 1.3.0 reads both sections. Since 1.4.0: `@vol-a/server`, `@vol-a/client` and
+`@vol-a/react` are built on `@jsudc/core`, `@jsudc/react` and `@jsudc/server` 0.21.0 (were
+0.19.0); `@vol-a/react`'s `@jsudc/*` peer ranges are `^0.21.0` and **no longer accept `@jsudc`
+0.19** (nor 0.16, the range of 1.3.0). No code of vola had to change: 0.20 and 0.21 are additive
+(the planner, the kanban, the chart, new parts of the UI kit, view keys the `files` view does
+not set). One thing reaches the wire: `@jsudc` 0.20 has a new read action, `distinct`, so
+`POST /vola/udc/distinct` now exists; the `menu` collection answers it and `files` refuses it.
+Nothing changes in the CLI, in configuration or in the database: no migration. An application
+that embeds `@vol-a/react` moves its own `@jsudc/core` and `@jsudc/react` to `^0.21.0` in the
+same step (or stays on `@vol-a/react` 1.3.0); every other consumer upgrades as usual. Also in
+this release: the worker no longer stalls on two OCR passes at once, and the release builds
+the arm64 image on an arm64 runner.
+
+### Added
+
+- **`POST /vola/udc/distinct`: the values found in one field of a collection** (the `distinct`
+  action of `@jsudc/core` and `@jsudc/server` 0.20; `vola.udc.distinct(…)` in `@vol-a/client`).
+  It is a read: `files:read`, an admin key with `X-Tenant-Slug`, refused in-protocol like every
+  other action ([API.md](docs/API.md#udc-collections)).
+  - `menu` answers it (`capabilities.distinct: true`), over the rows its `list` serves:
+    `{collection: "menu", field: "depth", counts: true}` →
+    `{values: [{value: 0, count: 2}, …], has_null, null_count, truncated}`. The menu is not
+    tenant data, and the action shows nothing `list` did not.
+  - `files` does not (`capabilities.distinct: false`): the action answers `unsupported_op`, so
+    no value of a tenant's files is counted outside `list` and its required `instance_type`
+    filter. `@jsudc/react`'s `useUdcFieldValues` reads that flag and reports
+    `supported: false` for `files` without sending a request.
+
 ### Changed
 
+- **`@jsudc/*` 0.21** (`@jsudc/core`, `@jsudc/react` and `@jsudc/server` 0.21.0, were 0.19.0)
+  in `@vol-a/server`, `@vol-a/client`, `@vol-a/react`, the examples site and the website. The
+  `files` collection's rows, filters, cursors and `GET /vola/udc/subscribe` are as before. What
+  the two releases bring is in the kanban (0.20: `buckets.width_px` and the widths as CSS
+  variables, the lane-names column as one surface; 0.21: a card menu of the host's,
+  `buckets.show_more`, `lanes.hide_empty: "no-value"`), in the planner (0.20: `barProps` /
+  `cardProps`, bar and Day tokens; 0.21: a narrow layout under 768 px, touch drag, a host's
+  toolbar, day heads, group heads and empty-cell text), in the chart (0.21: horizontal bars,
+  `sort`, `value_labels`, `table_toggle`), in the data view (0.20: `toolbarBeforePaging`,
+  `countUnfiltered` / `renderCount`, `useUdcFieldValues`, a "Reset to default" in the columns
+  menu; 0.21: a selection the host holds, `required_markers`) and in `@jsudc/react/ui` (0.20:
+  `Calendar`; 0.21: `Sheet`, `Stepper`, `Progress`, `FileDropzone`, submenus and radio items in
+  `DropdownMenu`). For vola that means:
+  - one new built-in action, `distinct` (0.20; see Added), a read behind `files:read`. 0.21
+    adds none: what it adds to the core is view configuration, every key optional or with a
+    default that keeps a 0.20 view as it was. The writes ask for `files:write` as before;
+  - `describe` carries one more capability, `distinct` (`false` for `files`, `true` for
+    `menu`);
+  - `@jsudc/server` 0.21 is 0.20's code, and 0.20 only adds the `distinct` action and its
+    answer in the built-in sources: its startup check still refuses a `lookup` without a
+    target collection, so `@vol-a/server` keeps running it itself without the `lookups.yaml`
+    vocabulary lookups (`udc/links.ts`);
+  - `@jsudc/core` 0.21 widens some parsed types (`ChartOptions` has four more required keys,
+    the parsed kanban and planner options and `TableHeaderSettings` one each,
+    `lanes.hide_empty` is `boolean | "no-value"`). vola builds none of them by hand: its two
+    views go through `ViewConfigSchema.parse(…)`, so nothing had to change.
+
+  `@vol-a/react`'s file browser, which draws `@jsudc/react`'s data view with its own table
+  (`VolaFilesTable`), looks and behaves as on 1.4.0: the `files` view sets none of the new
+  keys, and the browser passes none of the new props. The one difference in the DOM: the
+  kit's `Segmented` control (the Table · Cards switch of the toolbar, the switches of the
+  filter builder) carries `data-part="segmented"` and `data-part="segmented-item"` and reads
+  `--udc-segmented-*` tokens, each with the old value as its fallback, so it looks the same
+  until a host sets one.
+
+  `@jsudc/server` 0.21 still has no transport for `capabilities.subscribe` (its sources answer
+  `subscribe: false`); vola's own subscribe stays ([docs/REALTIME.md](docs/REALTIME.md)).
+- **`@vol-a/react`'s `@jsudc/core` and `@jsudc/react` peer ranges are `^0.21.0`** (were
+  `^0.19.0` in 1.4.0, which is not on npm, and `^0.16.0` in 1.3.0; neither is accepted any
+  more, and no `@vol-a/react` release takes 0.17, 0.18 or 0.20): `@jsudc/react` 0.21 asks for
+  `@jsudc/core` `^0.21.0`, so the two move together. An application embedding `@vol-a/react`
+  upgrades `@jsudc/core` and `@jsudc/react` to `^0.21.0` together with `@vol-a/react` 1.5.0
+  (`pnpm add @vol-a/react@^1.5.0 @jsudc/core@^0.21.0 @jsudc/react@^0.21.0`); one that cannot
+  move yet stays on `@vol-a/react` 1.3.0 with `@jsudc` 0.16. Apart from that range the peers of
+  `@jsudc/react` 0.21 are 0.19's: nothing new to install.
+- **What `@jsudc` 0.20 and 0.21 bring to an application that embeds `@vol-a/react`** (on top
+  of 0.17 to 0.19, listed under 1.4.0). Nothing in vola's own components; the two releases show
+  in the application's own `<UdcDataView>`s, which move to 0.21 with the peer range:
+  - additions, each off until the view or the host asks for it: the options and props named
+    above;
+  - **visible changes without any new option:** a planner whose own width is under 768 px
+    draws a narrow layout, the unplaced column stacked above the grid
+    (`planner={{ narrowBelow: false }}` keeps the old one), and a finger held still for 300 ms
+    on a planner bar or card drags it, where it only scrolled (0.21); a chart's read-out of a
+    category point says "N rows in this category", where it said "at this instant" (0.21);
+    Ctrl+Home / Ctrl+End in the kit's `Command` go to the first and the last item (0.21); the
+    plain kanban's drag overlay is as wide as the card it lifts, and a
+    `--udc-planner-bar-fg` / `-bg` a host sets now wins over every tone (0.20). vola draws no
+    planner, kanban or chart, so none of them shows in the file browser;
+  - TypeScript that writes `@jsudc/core`'s parsed types by hand (the ones named above) has to
+    add the new keys or build the object with the schema's `parse(…)`; a view written as YAML
+    or passed through `ViewConfigSchema` needs nothing.
 - **The release builds the `linux/arm64` image on an arm64 runner, not under QEMU emulation.**
   The *Release* workflow built both architectures in one job on an amd64 runner; the emulated
   arm64 half could crash for reasons that had nothing to do with the code (`v1.4.0`: `qemu:
@@ -21,6 +115,9 @@ Docker image share one version.
   GitHub's build provenance is signed for the digest of that list, as it was. Nothing changes
   for whoever pulls the image. A failed architecture can be re-run alone
   ([CONTRIBUTING.md](docs/CONTRIBUTING.md#releasing)).
+- The tutorial program (`apps/tutorial/ticket-desk`) is on `@jsudc/*` `^0.21.0`, with `@vol-a/*`
+  1.5.0 tarballs built on 0.21. Its board, the one kanban in this repository, sets none of the
+  new kanban options.
 
 ### Fixed
 
@@ -32,8 +129,19 @@ Docker image share one version.
   answering `202` for that long. The worker now runs `tesseract` with `OMP_THREAD_LIMIT=1`;
   a pass on its own is as fast as before. An `OMP_THREAD_LIMIT` set in the worker's
   environment is passed through unchanged ([DEPLOYMENT.md](docs/DEPLOYMENT.md#ocr)).
+- **The end-to-end suite waits for a thumbnail on a condition, and each run has a demo tenant
+  of its own.** Tests only, nothing in the packages: the examples and the thumbnails suites
+  poll until the thumbnail is there and give up five seconds before the test's own limit,
+  saying how long they waited and the file's `processing_status` (each had a loop of its own,
+  one of them 30 s long inside a 20 s test); the demo tenant is `demo-e2e-<run>` and is removed
+  at teardown, so a second `pnpm test:e2e` on the same database no longer finds the first run's
+  files without their blobs.
 
 ## [1.4.0] - 2026-12-16
+
+**Tagged (`v1.4.0`) but not published to npm:** the Release run for the tag stopped at the
+arm64 image, so the GitHub release and the npm publish were skipped and npm's `latest` stayed
+1.3.0; 1.5.0 contains everything in this section.
 
 **On `@jsudc/*` 0.19.** Since 1.3.0: `@vol-a/server`, `@vol-a/client` and `@vol-a/react` are
 built on `@jsudc/core`, `@jsudc/react` and `@jsudc/server` 0.19.0 (were 0.16.0);
@@ -991,7 +1099,8 @@ in eight phases, one ticket each; the detailed entries below follow them, newest
   timeouts, the demo's type list (Markdown), and what the purge goes by (each row's `created_at`).
   The quick starts poll `/vola/health/ready`: `up --wait` fails on podman.
 
-[Unreleased]: https://github.com/digital-cube/jsvola/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/digital-cube/jsvola/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/digital-cube/jsvola/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/digital-cube/jsvola/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/digital-cube/jsvola/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/digital-cube/jsvola/compare/v1.1.1...v1.2.0

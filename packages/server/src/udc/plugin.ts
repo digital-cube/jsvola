@@ -22,7 +22,8 @@ export interface UdcRoutesOptions {
 /**
  * Actions that change data or schema need `files:write`; everything else reads. `mutate_many`
  * (`@jsudc/core` 0.5+) writes like `mutate`, though no vola collection reports
- * `capabilities.mutate_many` and the dispatcher refuses it anyway.
+ * `capabilities.mutate_many` and the dispatcher refuses it anyway. `distinct` (`@jsudc/core`
+ * 0.20+) reads: `menu` answers it, `files` has no `distinct` and refuses it (`unsupported_op`).
  */
 const WRITE_ACTIONS = new Set([
   "mutate",
@@ -63,8 +64,9 @@ function refuse(request: FastifyRequest, reply: FastifyReply, action: string, er
 
 /**
  * The UDC collections (`POST /udc/<action>`, served by `@jsudc/server`) behind vola's API-key
- * auth: `files:read` for `collections`, `describe`, `list`, `read` (and `files:write` for the
- * mutating actions the sources refuse anyway), an admin key with `X-Tenant-Slug`. A refused
+ * auth: `files:read` for `collections`, `describe`, `list`, `read`, `distinct` (and
+ * `files:write` for the mutating actions the sources refuse anyway), an admin key with
+ * `X-Tenant-Slug`. A refused
  * request is answered in-protocol with a `forbidden` / `validation_error` envelope; an
  * authenticated one sets `request.vola`, which `installAuth`'s `preHandler` turns into the
  * tenant context every collection source reads. jsudc's own routes carry no vola route
