@@ -7,6 +7,82 @@ Docker image share one version.
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-25
+
+**On `@jsudc/*` 0.25.** Since 1.5.0: `@vol-a/server`, `@vol-a/client` and `@vol-a/react` are
+built on `@jsudc/core`, `@jsudc/react` and `@jsudc/server` 0.25.0 (were 0.21.0);
+`@vol-a/react`'s `@jsudc/*` peer ranges are `^0.25.0` and **no longer accept `@jsudc` 0.21**. No
+TypeScript of the packages had to change: 0.22 to 0.25 are additive (view keys the `files` view
+does not set, options, tokens and a column order for the data view); `@vol-a/react`'s stylesheet
+gained one variable (see *Fixed*). Nothing changes on the wire, in
+the CLI, in configuration or in the database: no migration. An application that embeds
+`@vol-a/react` moves its own `@jsudc/core` and `@jsudc/react` to `^0.25.0` in the same step (or
+stays on `@vol-a/react` 1.5.0); every other consumer upgrades as usual.
+
+### Changed
+
+- **`@jsudc/*` 0.25** (`@jsudc/core`, `@jsudc/react` and `@jsudc/server` 0.25.0, were 0.21.0) in
+  `@vol-a/server`, `@vol-a/client`, `@vol-a/react`, the examples site and the website. For vola
+  that means:
+  - no new action, route or capability: `@jsudc/server` 0.25.0 is 0.21.0's code with another
+    version number. Its startup check still refuses a `lookup` without a target collection, so
+    `@vol-a/server` keeps running it itself without the `lookups.yaml` vocabulary lookups
+    (`udc/links.ts`), and it still has no transport for `capabilities.subscribe`; vola's own
+    subscribe stays ([docs/REALTIME.md](docs/REALTIME.md));
+  - `@jsudc/core` adds optional keys to the view configuration, none with a default that is
+    written: `describe` answers the same `view` for `files` as on 1.5.0;
+  - `@vol-a/react`'s file browser keeps its own table (`VolaFilesTable`), registered as a
+    `RendererDefinition`; the new `columnsMenuList` of that type and the renderer's new
+    `columnOrder` are optional, and vola sets and reads neither.
+- **`@vol-a/react`'s `@jsudc/core` and `@jsudc/react` peer ranges are `^0.25.0`** (were
+  `^0.21.0`, which is not accepted any more; no `@vol-a/react` release takes 0.22, 0.23 or
+  0.24): `@jsudc/react` 0.25 asks for `@jsudc/core` `^0.25.0`, so the two move together. An
+  application embedding `@vol-a/react` upgrades them with it
+  (`pnpm add @vol-a/react@^1.6.0 @jsudc/core@^0.25.0 @jsudc/react@^0.25.0`); one that cannot
+  move yet stays on `@vol-a/react` 1.5.0 with `@jsudc` 0.21. Apart from that range the peers of
+  `@jsudc/react` 0.25 are 0.21's: nothing new to install.
+- **What `@jsudc` 0.22 to 0.25 bring to an application that embeds `@vol-a/react`.** Nothing in
+  vola's own components; it shows in the application's own `<UdcDataView>`s, which move to 0.25
+  with the peer range:
+  - additions, each off until the view or the host asks for it. In the view: `page_size_pages`
+    and a column's `cell_color` (0.22), `kanban_options.lanes.narrow` (0.23), `sort_indicator:
+    user` (0.24), `column_order` and a column's `pin_above` (0.25). In React: the pager's options
+    (`chrome.pager`), `height="content"`, `chrome="bare"` (0.22), `chrome.footerPlacement` and
+    `height="fit"` (0.23), `footerPlacement: "after-rows"`, `selectControl` and
+    `chrome.pagingToggleIcons` (0.24), columns the person arranges (`columnOrdering`,
+    `columnOrder` / `onColumnOrderChange`) with drag handles in the columns menu once
+    `@jsudc/react/columns-menu-dnd` is registered as `columnsMenuList` (0.25), and many new
+    `--udc-*` tokens, each with the old look as its fallback;
+  - **visible changes without any new option:** the pager has a compact layout when its own box
+    is under 40rem wide and wraps instead of running off a phone's edge, its current page no
+    longer fires `onPage`, and a gap in the page numbers is an icon (0.22); the toolbar's groups
+    wrap as one row, an empty `toolbar-filters` group is not drawn and a host's slot is never
+    wider than the row (0.23); under `column_resize: { layout: auto }` the second of two adjacent
+    pinned columns follows the first one's width (0.25);
+  - TypeScript and tests that build `@jsudc/react`'s objects by hand add the new members:
+    `mode` on `DataViewHostCount` (0.22); `hidingEnabled`, `orderEnabled`, `move` and `setOrder`
+    on `UdcTableColumns`, `pin` and `movable` on its items (0.25). `RendererEntry` and
+    `RendererDefinition` are interfaces now, with the same members and the optional
+    `columnsMenuList` (0.25).
+- The tutorial program (`apps/tutorial/ticket-desk`) is on `@jsudc/*` `^0.25.0`, with `@vol-a/*`
+  1.6.0 tarballs built on 0.25.
+
+### Fixed
+
+- **`@vol-a/react/styles.css` defines `--color-border-strong`, which `@jsudc/react/styles.css`
+  0.25 reads and does not define.** Without it the border of `@jsudc/react`'s outline buttons is
+  drawn in the text colour (the file browser's *Filter* button: near-black where 1.5.0 has light
+  grey), in every application that takes the prebuilt sheet rather than `tokens.css` through
+  Tailwind. The value is `@jsudc/react`'s own (`var(--border-strong)`, light and `.dark`), in the
+  `theme` layer and without specificity, so a page that sets the variable keeps its own. An
+  application that uses `@jsudc/react` without `@vol-a/react`'s sheet sets it itself.
+- **The examples site keeps a key entered the moment the connection form appears.** The form
+  copied the key in use into its field once more just after its first paint, so a key filled in
+  before that (by a password manager, or by a test on a busy machine) was emptied again and
+  *Connect* saved no key. It now follows the key and the server in use only when they change.
+  This is what failed the CI run of `main` for 1.5.0, on Node 26 only. The examples site alone;
+  nothing in the packages.
+
 ## [1.5.0] - 2026-12-18
 
 **On `@jsudc/*` 0.21, and the first release for npm since 1.3.0.** `1.4.0` was tagged but
@@ -1099,7 +1175,8 @@ in eight phases, one ticket each; the detailed entries below follow them, newest
   timeouts, the demo's type list (Markdown), and what the purge goes by (each row's `created_at`).
   The quick starts poll `/vola/health/ready`: `up --wait` fails on podman.
 
-[Unreleased]: https://github.com/digital-cube/jsvola/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/digital-cube/jsvola/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/digital-cube/jsvola/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/digital-cube/jsvola/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/digital-cube/jsvola/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/digital-cube/jsvola/compare/v1.2.0...v1.3.0

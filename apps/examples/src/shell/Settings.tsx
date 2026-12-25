@@ -34,8 +34,14 @@ export function ConnectionForm({ onDone }: { onDone?: () => void }) {
   const [apiKey, setApiKey] = useState(connection.apiKey);
   const [instanceType, setInstanceType] = useState(settings.instanceType);
   const [instanceId, setInstanceId] = useState(settings.instanceId);
-  useEffect(() => setBaseUrl(settings.baseUrl), [settings.baseUrl]);
-  useEffect(() => setApiKey(connection.apiKey), [connection.apiKey]);
+  // Follow the server and the key in use when they change, while rendering and not in an effect:
+  // an effect also runs after the first paint, and would empty a field already filled by then.
+  const [shown, setShown] = useState({ baseUrl: settings.baseUrl, apiKey: connection.apiKey });
+  if (shown.baseUrl !== settings.baseUrl || shown.apiKey !== connection.apiKey) {
+    setShown({ baseUrl: settings.baseUrl, apiKey: connection.apiKey });
+    if (shown.baseUrl !== settings.baseUrl) setBaseUrl(settings.baseUrl);
+    if (shown.apiKey !== connection.apiKey) setApiKey(connection.apiKey);
+  }
 
   const submit = (event: FormEvent) => {
     event.preventDefault();

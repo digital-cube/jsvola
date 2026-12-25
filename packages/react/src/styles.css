@@ -4,6 +4,19 @@
  * `--primary`, `--sem-*`, light and `.dark`) this sheet reads, with a fallback for a page
  * without them. Every class starts with `vola-`; theme by redefining the tokens.
  */
+
+/*
+ * `@jsudc/react/styles.css` (0.24, 0.25) reads this one variable without defining it, so the
+ * border of its outline buttons (the file browser's Filter) fell back to the text colour. The
+ * value is the one its own `tokens.css` gives. In Tailwind's `theme` layer and without
+ * specificity: a page that defines the variable itself keeps its own value.
+ */
+@layer theme {
+  :where(:root, .dark) {
+    --color-border-strong: var(--border-strong);
+  }
+}
+
 .vola {
   --vola-bg: var(--surface, #fff);
   --vola-fg: var(--foreground, #1c2130);
