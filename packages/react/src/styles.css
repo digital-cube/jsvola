@@ -6,7 +6,7 @@
  */
 
 /*
- * `@jsudc/react/styles.css` (0.24, 0.25) reads this one variable without defining it, so the
+ * `@jsudc/react/styles.css` (0.24 through 0.26) reads this one variable without defining it, so the
  * border of its outline buttons (the file browser's Filter) fell back to the text colour. The
  * value is the one its own `tokens.css` gives. In Tailwind's `theme` layer and without
  * specificity: a page that defines the variable itself keeps its own value.

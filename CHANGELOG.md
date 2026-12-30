@@ -7,6 +7,62 @@ Docker image share one version.
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-30
+
+**On `@jsudc/*` 0.26.** Since 1.6.0: `@vol-a/server`, `@vol-a/client` and `@vol-a/react` are
+built on `@jsudc/core`, `@jsudc/react` and `@jsudc/server` 0.26.0 (were 0.25.0);
+`@vol-a/react`'s `@jsudc/*` peer ranges are `^0.26.0` and **no longer accept `@jsudc` 0.25**. No
+code of the packages had to change: 0.26 is the planner of `@jsudc/react` alone, and vola draws
+no planner. Nothing changes on the wire, in the CLI, in configuration or in the database: no
+migration. An application that embeds `@vol-a/react` moves its own `@jsudc/core` and
+`@jsudc/react` to `^0.26.0` in the same step (or stays on `@vol-a/react` 1.6.0); every other
+consumer upgrades as usual.
+
+### Changed
+
+- **`@jsudc/*` 0.26** (`@jsudc/core`, `@jsudc/react` and `@jsudc/server` 0.26.0, were 0.25.0) in
+  `@vol-a/server`, `@vol-a/client`, `@vol-a/react`, the examples site and the website. For vola
+  that means:
+  - no new action, route, capability or view key: `@jsudc/core` and `@jsudc/server` 0.26.0 are
+    0.25.0's code with another version number. The startup check of `@jsudc/server` still refuses
+    a `lookup` without a target collection, so `@vol-a/server` keeps running it itself without
+    the `lookups.yaml` vocabulary lookups (`udc/links.ts`), and there is still no transport for
+    `capabilities.subscribe`; vola's own subscribe stays
+    ([docs/REALTIME.md](docs/REALTIME.md));
+  - `@vol-a/react`'s file browser is a table (`VolaFilesTable`), which 0.26 does not touch;
+  - `@jsudc/react/styles.css` 0.26 still reads `--color-border-strong` without defining it, so
+    `@vol-a/react/styles.css` keeps defining it (since 1.6.0). An application that uses
+    `@jsudc/react` without `@vol-a/react`'s sheet still sets it itself.
+- **`@vol-a/react`'s `@jsudc/core` and `@jsudc/react` peer ranges are `^0.26.0`** (were
+  `^0.25.0`, which is not accepted any more): `@jsudc/react` 0.26 asks for `@jsudc/core`
+  `^0.26.0`, so the two move together. An application embedding `@vol-a/react` upgrades them with
+  it (`pnpm add @vol-a/react@^1.7.0 @jsudc/core@^0.26.0 @jsudc/react@^0.26.0`); one that cannot
+  move yet stays on `@vol-a/react` 1.6.0 with `@jsudc` 0.25. Apart from that range the peers of
+  `@jsudc/react` 0.26 are 0.25's: nothing new to install.
+- **What `@jsudc` 0.26 brings to an application that embeds `@vol-a/react`.** Nothing in vola's
+  own components; it shows only where the application draws a planner of its own
+  (`@jsudc/react/planner`), on the web:
+  - additions, each off until the host sets it: a panel of the host's under the grid
+    (`planner.dock`); drags from and to the host's own elements with a carried card (`preview` on
+    `usePlannerDraggable`, `disabled` on `usePlannerDropTarget`), onto a row's head
+    (`rowHeadDrop`) and of things that are no row of the collection (`onOutsideDrop`,
+    `canDropOutside`, `dragPayload`, `rowDragPayload`); "Move to…" onto nobody
+    (`moveToUnplaced`) and for a row the grid does not draw (`PlannerHandle.openMoveTo`);
+    planners of different collections on the same days (`<UdcPlannerLink>`, `planner.head`); row
+    heads with columns and a width of their own (`renderCorner`, `rowHeadScroll`,
+    `rowHeadWidth`, `rowHeadResize`); `cellProps`, `pan`, `PlannerView.visible` and `atToday`,
+    and new `--udc-planner-*` tokens;
+  - **visible changes without any new option:** `onViewChange` is also called while the Week
+    scrolls, at most once a frame and only when `visible` or `atToday` changes; a drag scrolls
+    the strip only while the pointer is over the grid; "Move to…" keeps the focus in the grid
+    after a choice of the unplaced entry, and for an item with no row value, where none is
+    offered, waits for a choice; a press on a `usePlannerDraggable` element selects no text and
+    starts no native drag of a link in it;
+  - TypeScript and tests that build `@jsudc/react`'s objects by hand add the new members:
+    `openMoveTo` and `openDropTo` on `PlannerHandle`, `visible` and `atToday` on `PlannerView`.
+- The tutorial program (`apps/tutorial/ticket-desk`) is on `@jsudc/*` `^0.26.0`, with `@vol-a/*`
+  1.7.0 tarballs built on 0.26.
+
 ## [1.6.0] - 2026-12-25
 
 **On `@jsudc/*` 0.25.** Since 1.5.0: `@vol-a/server`, `@vol-a/client` and `@vol-a/react` are
@@ -1175,7 +1231,8 @@ in eight phases, one ticket each; the detailed entries below follow them, newest
   timeouts, the demo's type list (Markdown), and what the purge goes by (each row's `created_at`).
   The quick starts poll `/vola/health/ready`: `up --wait` fails on podman.
 
-[Unreleased]: https://github.com/digital-cube/jsvola/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/digital-cube/jsvola/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/digital-cube/jsvola/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/digital-cube/jsvola/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/digital-cube/jsvola/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/digital-cube/jsvola/compare/v1.3.0...v1.4.0
